@@ -261,6 +261,7 @@ def test_a_silent_recording_is_not_sent(monkeypatch):
 
 def test_guard(monkeypatch):
     import threading
+    G.guard.stop()
     t, did = [100], []
     monkeypatch.setattr(G, "last_input", lambda: t[0])
     monkeypatch.setattr(G.system, "power", lambda a: did.append(a))

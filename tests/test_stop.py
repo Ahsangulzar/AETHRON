@@ -131,7 +131,7 @@ def test_a_running_program_is_ended():
 
 
 def test_open_questions_end_and_do_nothing():
-    B.brain.ask("run cmd")
+    B.brain.ask("please run cmd now for me")
     assert until(lambda: approvals.pending)
     api.stop()
     assert until(lambda: not approvals.pending and idle(), 2)

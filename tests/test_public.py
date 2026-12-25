@@ -20,7 +20,7 @@ from aethron.server import Server
 ROOT = Path(__file__).resolve().parent.parent
 opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 # actions that would really change this computer, or that need minutes and the internet
-LEAVE = {"computer_do", "app_window", "install_local_voice", "app_list", "browser_do", "doctor_run", "phone_page", "run_code", "write_code", "start_boot"}
+LEAVE = {"guard_set", "computer_do", "app_window", "install_local_voice", "app_list", "browser_do", "doctor_run", "phone_page", "run_code", "write_code", "start_boot"}
 ODD = [None, "", " ", "x" * 5000, -1, 10 ** 12, 1.5, True, [], {}, [None], {"a": 1}, "../../etc/passwd", "<img src=x onerror=alert(1)>", "\u202e\u0000 اردو 🙂", "'; DROP TABLE chat;--", "nan"]
 
 
@@ -181,3 +181,9 @@ def test_links_and_pictures_of_the_guide_exist():
                 assert link[1:] in heads, f"{name}: {link}"
             elif not link.startswith("http"):
                 assert (f.parent / unquote(link.split("#")[0])).exists(), f"{name}: {link}"
+
+
+def test_a_missing_entry_is_answered_at_once():
+    from aethron.server import _answer
+    with pytest.raises(ValueError, match="no longer exists"):
+        _answer(lambda: next(iter(())), {})
