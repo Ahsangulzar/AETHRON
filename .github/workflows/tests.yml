@@ -28,7 +28,7 @@ jobs:
       - if: runner.os == 'Linux'
         run: xvfb-run -a python -m pytest -q --reruns 2 --reruns-delay 3 tests
       - if: runner.os != 'Linux'
-        run: python -m pytest -q --reruns 2 --reruns-delay 3 tests
+        run: python -m pytest -v --tb=short --durations=15 --reruns 2 --reruns-delay 3 tests
   mac-install:
     runs-on: macos-latest
     timeout-minutes: 20
