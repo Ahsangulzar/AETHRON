@@ -189,3 +189,15 @@ def test_a_missing_entry_is_answered_at_once():
     from aethron.server import _answer
     with pytest.raises(ValueError, match="no longer exists"):
         _answer(lambda: next(iter(())), {})
+
+
+def test_phone_app_is_complete():
+    app = ROOT / "docs" / "app"
+    page = (app / "index.html").read_text("utf-8")
+    named = re.findall(r'(?:src|href)="([\w.-]+\.\w+)"', page) + re.findall(r'"(icon-[\w.-]+)"', (app / "manifest.webmanifest").read_text("utf-8"))
+    assert len(named) > 6 and all((app / n).is_file() for n in named)
+    assert "default-src 'self'" in page and "unsafe-eval" not in page
+    code = "".join(f.read_text("utf-8") for f in app.glob("*.js"))
+    assert not re.search(r"\binnerHTML\b|\binsertAdjacentHTML\b|\beval\(|document\.write", code)
+    for name in re.findall(r'"([\w.-]+\.(?:js|css|html|woff2|png|webmanifest))"', (app / "sw.js").read_text("utf-8")):
+        assert (app / name).is_file(), name
