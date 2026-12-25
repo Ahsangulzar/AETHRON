@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AETHRON</title>
+<link rel="icon" href="/ui/icon.png">
+<link rel="stylesheet" href="/ui/style.css">
+</head>
+<body class="booting">
+<canvas id="gl" aria-hidden="true"></canvas>
+<canvas id="hud" aria-hidden="true"></canvas>
+
+<section id="boot" aria-label="Starting">
+  <i class="bar top"></i><i class="bar low"></i>
+  <div id="flash"></div>
+  <svg id="mark" viewBox="0 0 412 44" role="img" aria-label="AETHRON"></svg>
+  <p id="boot-status" role="status"></p>
+  <ol id="boot-steps"></ol>
+  <div id="boot-line"><i></i></div>
+  <button id="boot-skip" class="quiet">Skip intro</button>
+  <button id="boot-enter" class="primary" hidden>Enter AETHRON</button>
+</section>
+
+<header id="top">
+  <button id="brand" aria-label="Home"><svg viewBox="0 0 412 44"></svg></button>
+  <div id="clock"><b></b><span></span></div>
+  <div id="top-right">
+    <span id="net"></span>
+    <button id="looks" title="Change the look"><svg viewBox="0 0 24 24"><path d="M12 3l2.200 6.300L21 11.500l-6.300 2.200L12.500 20.500l-2.200-6.300L4 12l6.300-2.200z"/></svg><span>Looks</span></button>
+    <button id="bell" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/></svg><i hidden></i></button>
+    <button id="who"></button>
+    <button id="full" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button id="hide" aria-label="Keep running in the background" title="Keep running in the background"><svg viewBox="0 0 24 24"><path d="M5 18h14"/></svg></button>
+    <button id="quit" aria-label="Quit" title="Quit"><svg viewBox="0 0 24 24"><path d="M12 3v9M7 6.5a7.5 7.5 0 1 0 10 0"/></svg></button>
+  </div>
+</header>
+
+<nav id="nav" aria-label="Screens"></nav>
+<main id="view" tabindex="-1"></main>
+
+<div id="caption" aria-live="polite"><p id="cap-you"></p><div id="cap-ai"></div></div>
+<div id="cards" role="status"></div>
+<div id="approvals"></div>
+
+<form id="bar" autocomplete="off">
+  <div id="attached" hidden></div>
+  <button type="button" id="attach" aria-label="Attach files" title="Attach files. You can also drop or paste them"><svg viewBox="0 0 24 24"><path d="M20 11.500l-8.200 8.200a5 5 0 0 1-7-7l8.700-8.700a3.300 3.300 0 0 1 4.700 4.700l-8.600 8.600a1.700 1.700 0 0 1-2.400-2.400l7.700-7.700"/></svg></button>
+  <button type="button" id="share" aria-label="Share the screen" title="Share the screen"><svg viewBox="0 0 24 24"><path d="M3 4h18v12H3zM8 21h8M12 13V7.500M9.500 10L12 7.500 14.500 10"/></svg></button>
+  <input type="file" id="pick" multiple hidden accept=".pdf,.docx,.xlsx,.pptx,.csv,.tsv,.txt,.md,.json,.xml,.srt,.log,.rtf,.zip,image/*,audio/*,video/*">
+  <button type="button" id="mic" aria-label="Talk" title="Click to talk, or hold to talk and release to send"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  <textarea id="cmd" rows="1" aria-label="Command" placeholder="Type, or say Hey Aethron"></textarea>
+  <span id="state"></span>
+  <button type="button" id="mutemic" aria-label="Mute the microphone"></button>
+  <button type="button" id="mutevoice" aria-label="Mute AETHRON's voice"></button>
+  <button type="button" id="cut" hidden title="Stop talking and listen to me">Interrupt</button>
+  <button type="button" id="halt" hidden title="Stop everything: chat, agents, missions and voice. Esc, or Ctrl Alt X in any program">Stop</button>
+  <button id="send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+</form>
+<div id="sharing" hidden><i></i><span></span><button type="button">Stop sharing</button></div>
+<div id="toasts" role="status"></div>
+<div id="drawer" hidden></div>
+<dialog id="dialog"></dialog>
+
+<script src="/ui/core.js"></script>
+<script src="/ui/command.js"></script>
+<script src="/ui/screens.js"></script>
+<script src="/ui/toolbox.js"></script>
+<script src="/ui/office.js"></script>
+<script src="/ui/app.js"></script>
+</body>
+</html>
