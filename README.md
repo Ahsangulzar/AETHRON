@@ -1,12 +1,12 @@
 # AETHRON
 
-A personal AI assistant for Windows with a voice, a team of 16 agents and control of your computer. Written in Python, free, MIT licence.
+A personal AI assistant for Windows and Mac, with a voice, a team of 16 agents and control of your computer. An app for Android and iPhone goes with it. Written in Python, free, MIT licence.
 
 ![AETHRON's main screen with three agents at work](docs/home.jpg)
 
 Say "Hey Aethron, find 20 dentists in Lahore and put them in Excel", and an agent searches, checks and saves the sheet while you do something else. AETHRON talks English, Urdu and Roman Urdu, runs on free API keys, and asks before it does anything sensitive.
 
-[Install](#install) · [First ten minutes](#first-ten-minutes) · [What it can do](#what-it-can-do) · [Full guide](docs/GUIDE.md) · [Contribute](#contribute) · [Support the project](#support-the-project)
+[Install](#install) · [Phone app](#android-and-iphone) · [First ten minutes](#first-ten-minutes) · [What it can do](#what-it-can-do) · [Full guide](docs/GUIDE.md) · [Contribute](#contribute) · [Support the project](#support-the-project)
 
 > AETHRON can control your computer. Read [SECURITY.md](SECURITY.md) first and keep the standard permission mode.
 
@@ -52,15 +52,13 @@ You can change them, switch them off and add your own.
 | ![Social media](docs/social.jpg) Social media: plan, approve, publish, learn | ![Teams](docs/teams.jpg) Teams and the latest designs |
 | ![Toolbox](docs/toolbox.jpg) Toolbox | ![Video studio](docs/video.jpg) Video studio |
 
-18 main screens to choose from:
-
-![The 18 looks](docs/looks.jpg)
-
 The pictures show sample data.
 
 ## Install
 
-Windows 10 or 11, 64 bit. Download from the [Releases page](https://github.com/Ahsangulzar/AETHRON/releases/latest).
+Download from the [Releases page](https://github.com/Ahsangulzar/AETHRON/releases/latest).
+
+### Windows 10 or 11, 64 bit
 
 | You have | Take |
 |---|---|
@@ -69,6 +67,31 @@ Windows 10 or 11, 64 bit. Download from the [Releases page](https://github.com/A
 | The source code | `SETUP.bat`, double-click |
 
 The installer has no paid signature, so Windows may warn you: **More info**, then **Run anyway**. If you would rather not, use the source code. A new version goes over the old one; your data stays.
+
+### Mac
+
+macOS 12 or newer, with Python 3.10 or newer from [python.org](https://www.python.org/downloads/macos/). Download `AETHRON_INSTALL.py`, open Terminal and enter:
+
+```
+python3 ~/Downloads/AETHRON_INSTALL.py
+```
+
+AETHRON then stands in the Applications folder of your user. macOS asks for three permissions, under System Settings, Privacy & Security: **Microphone** to hear you, **Accessibility** for mouse and keyboard, **Screen Recording** to see the screen. Start AETHRON again after you have allowed them.
+
+The Mac version is new. It is installed, started and tested on a real Mac with every change, but microphone and permission windows cannot be tested that way. Please [tell us](https://github.com/Ahsangulzar/AETHRON/issues/new/choose) how it works on yours.
+
+### Android and iPhone
+
+Open **[ahsangulzar.github.io/AETHRON/app](https://ahsangulzar.github.io/AETHRON/app/)** on the phone.
+
+| Phone | Put it on the home screen |
+|---|---|
+| Android, in Chrome | Three dots, **Install app** |
+| iPhone, in Safari | Share, **Add to Home Screen** |
+
+![The phone app: greeting, talk and agents](docs/phone.jpg)
+
+It works without a computer: voice in many languages, 14 agents, photos and PDF files, reports you can share or save as a sheet. It needs a free [Gemini key](https://aistudio.google.com/apikey); keys, talk and reports stay on the phone. A phone does not let an app control other apps or listen for "Hey Aethron" in the background, so calls, messages and mails open ready written and you press send. To steer your computer from the phone, use the **Phone** screen of the computer version.
 
 ## First ten minutes
 
@@ -114,8 +137,8 @@ If you do not answer within five seconds, everyday work goes on and you get a me
 
 | What | Where |
 |---|---|
-| API keys and passwords | Windows Credential Manager |
-| Settings, chat, memory, log | `%APPDATA%\AETHRON` |
+| API keys and passwords | Windows Credential Manager, on the Mac the Keychain |
+| Settings, chat, memory, log | `%APPDATA%\AETHRON`, on the Mac `~/Library/Application Support/AETHRON` |
 | Files made by agents | `Documents\AETHRON Workspace` |
 
 There is no AETHRON server and no tracking. What you say or type after waking it, and the files you give it, go to the AI and speech services you connected. AETHRON is not certified and does not make an organisation HIPAA compliant by itself; [SECURITY.md](SECURITY.md) says what Health data protection does.
@@ -124,12 +147,12 @@ There is no AETHRON server and no tracking. What you say or type after waking it
 
 - AI makes mistakes. Read a question before you press Allow, and check results that matter.
 - The project is young. The automated tests use stand-ins for online services, so real accounts and unusual computers will show new faults. Please [report them](https://github.com/Ahsangulzar/AETHRON/issues/new/choose).
-- Windows only. The tests run on Linux, the app is not made for it.
+- Windows is tested most, the Mac version is new. The tests run on Linux too, but the app is not made for it.
 - It does not send bulk messages, buy followers or get around the rules of websites.
 
 ## Contribute
 
-Everybody is welcome, also without code: testing on your PC, reporting a fault, better wording, a new look, a new tool, better instructions for an agent. [CONTRIBUTING.md](CONTRIBUTING.md) shows the way from the first copy to a pull request.
+Everybody is welcome, also without code: testing on your computer or phone, reporting a fault, better wording, a new look, a new tool, better instructions for an agent. [CONTRIBUTING.md](CONTRIBUTING.md) shows the way from the first copy to a pull request.
 
 ```
 git clone https://github.com/Ahsangulzar/AETHRON.git
@@ -155,7 +178,9 @@ python -m pytest -q tests
 | `aethron/briefing.py` | Weather, currency, stock exchange, headlines |
 | `aethron/phone.py`, `discord_link.py`, `remote.py`, `whatsapp.py` | Phone links |
 | `aethron/doctor.py` | System check and report |
+| `aethron/mac.py` | What works differently on the Mac |
 | `aethron/ui/` | Interface |
+| `docs/app/` | App for Android and iPhone |
 | `aethron/mail.py`, `social.py`, `seo.py`, `workbook.py` | Email, social media, website check, Excel |
 | `aethron/privacy.py` | Health data protection, PIN, access record |
 

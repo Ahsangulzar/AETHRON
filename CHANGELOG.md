@@ -1,5 +1,11 @@
 # Changes
 
+## 2.2.0
+- **AETHRON runs on the Mac**: one file installs it, and it opens from the Applications folder. Voice, agents, mouse and keyboard, windows, tabs, volume and settings work with macOS' own means.
+- **AETHRON for Android and iPhone**: an app from the web page that goes on the home screen. Talk, 14 agents that work at once and check their result, photos and files, reports to share. It works without a computer.
+- **Titan is the main screen**, with the agents around it. Who has chosen another look since, keeps it.
+- A web page for the project: https://ahsangulzar.github.io/AETHRON/
+
 ## 2.1.2
 - Fixed: with Python 3.10 and 3.11 a request for an entry that no longer exists waited for ever.
 - First public version on GitHub, with a [full guide](docs/GUIDE.md), a way to contribute and pictures of the screens.
