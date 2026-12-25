@@ -20,7 +20,9 @@ import psutil
 
 from .config import DATA, WORKSPACE
 
-WIN = sys.platform == "win32"
+WIN, MAC = sys.platform == "win32", sys.platform == "darwin"
+if MAC:
+    from . import mac
 NOWIN = {"creationflags": 0x08000000} if WIN else {}
 _net = {"t": 0, "s": 0, "r": 0, "up": 0.0, "down": 0.0}
 
@@ -37,6 +39,8 @@ def _os_name():
     """platform.release() can take seconds on Windows, because it asks a system service."""
     if sys.platform == "win32":
         return "Windows " + ("11" if sys.getwindowsversion().build >= 22000 else "10")
+    if MAC:
+        return "macOS " + platform.mac_ver()[0]
     return f"{platform.system()} {platform.release()}"
 
 
@@ -100,6 +104,8 @@ def close_app(name, everything=False):
     target = name.lower().removesuffix(".exe").strip()
     if not target:
         raise ValueError("Say which app to close.")
+    if MAC:
+        return mac.quit_app(ALIASES.get(target, target))
     hits = []
     for p in psutil.process_iter(["pid", "name"]):
         pname = (p.info["name"] or "").lower()
@@ -132,10 +138,13 @@ def close_window(name, app="", everything=False):
     own = tabs.close_app(app or name, everything) or tabs.close_app(name, everything)
     if own:
         return own
-    if WIN and not everything and not app:
+    if (WIN or MAC) and not everything and not app:
         own = tabs.close(name)
         if own:
             return own
+    if MAC:
+        n = (app or name).lower().strip()
+        return mac.quit_app(ALIASES.get(n, n))
     want = [w for w in {name.lower().removesuffix(".exe").strip(), app.lower()} if len(w) > 1]
     pids = set()
     for p in psutil.process_iter(["pid", "name"]):
@@ -171,6 +180,10 @@ ALIASES = {"browser": "microsoft edge", "chrome": "google chrome", "edge": "micr
            "vscode": "visual studio code", "files": "file explorer", "explorer": "file explorer", "cmd": "command prompt",
            "terminal": "terminal", "calc": "calculator", "whatsapp": "whatsapp", "ms word": "word", "ms excel": "excel"}
 
+if MAC:
+    ALIASES.update({"browser": "safari", "files": "finder", "file explorer": "finder", "explorer": "finder", "notepad": "textedit", "settings": "system settings", "control panel": "system settings", "task manager": "activity monitor",
+                    "cmd": "terminal", "command prompt": "terminal", "word": "microsoft word", "excel": "microsoft excel", "powerpoint": "microsoft powerpoint", "ms word": "microsoft word", "ms excel": "microsoft excel"})
+
 
 def apps():
     if _apps["list"] and time.time() - _apps["t"] < 600:
@@ -184,7 +197,7 @@ def apps():
         except (ValueError, KeyError, OSError, subprocess.SubprocessError):
             found = []
     elif sys.platform == "darwin":
-        found = [{"name": p.stem, "id": str(p)} for p in Path("/Applications").glob("*.app")]
+        found = mac.apps()
     else:
         for d in ("/usr/share/applications", str(Path.home() / ".local/share/applications")):
             for f in Path(d).glob("*.desktop"):
@@ -282,6 +295,8 @@ def open_url(url):
 
 # ---- windows, keyboard, mouse ----------------------------------------------
 def windows():
+    if MAC:
+        return mac.windows()
     if not WIN:
         return []
     out, user = [], ctypes.windll.user32
@@ -320,6 +335,9 @@ def show_window(hwnd, how):
 
 
 def bring_front(hwnd):
+    if MAC:
+        w = next((w for w in windows() if w["hwnd"] == hwnd), None)
+        return mac.bring_front(w) if w else None
     user, h = ctypes.windll.user32, ctypes.c_void_p(hwnd)
     if user.IsIconic(h):
         user.ShowWindow(h, 9)
@@ -329,14 +347,18 @@ def bring_front(hwnd):
 
 
 def window_rect(hwnd):
+    if MAC:
+        return next((w["rect"] for w in windows() if w["hwnd"] == hwnd), None)
     from ctypes import wintypes
     r = wintypes.RECT()
     return (r.left, r.top, r.right, r.bottom) if ctypes.windll.user32.GetWindowRect(ctypes.c_void_p(hwnd), ctypes.byref(r)) else None
 
 
 def window_action(title, action):
+    if MAC:
+        return mac.window_action(title, action)
     if not WIN:
-        raise ValueError("Window control works on Windows only.")
+        raise ValueError("Window control works on Windows and Mac only.")
     hit = next((w for w in windows() if title.lower() in w["title"].lower()), None)
     if not hit:
         raise ValueError(f"No open window matches {title}.")
@@ -358,6 +380,8 @@ def window_action(title, action):
 
 
 def _keyboard():
+    if MAC:
+        return mac.keyboard
     from pynput import keyboard
     return keyboard
 
@@ -368,6 +392,8 @@ def type_text(text):
 
 
 def front_window():
+    if MAC:
+        return mac.front_window()
     if not WIN:
         return None
     user = ctypes.windll.user32
@@ -420,8 +446,10 @@ def pick_monitor(which, rows=None):
 
 
 def move_to_monitor(hwnd, m):
+    if MAC:
+        return mac.move_window(next(w for w in windows() if w["hwnd"] == hwnd), m)
     if not WIN:
-        raise ValueError("Moving windows between screens works on Windows only.")
+        raise ValueError("Moving windows between screens works on Windows and Mac only.")
     user, h = ctypes.windll.user32, ctypes.c_void_p(hwnd)
     full = bool(user.IsZoomed(h))
     if full or user.IsIconic(h):
@@ -436,7 +464,7 @@ def move_to_monitor(hwnd, m):
 def move_window(title, which="other"):
     rows = monitors()
     if len(rows) < 2:
-        raise ValueError("Only one screen is connected. In Windows press Win+P and choose Extend.")
+        raise ValueError("Only one screen is connected." + (" In Windows press Win+P and choose Extend." if WIN else ""))
     own = title.lower().strip() in ("aethron", "yourself")
     hit = front_window() if not title.strip() else next((w for w in windows() if (w["title"] == "AETHRON" if own else title.lower() in w["title"].lower() and w["title"] != "AETHRON")), None)
     if not hit:
@@ -454,6 +482,8 @@ def press_keys(combo):
         f = front_window()
         if f and browser_of(f["title"]):
             raise ValueError("This would close the whole browser with the user's tabs. Press ctrl+w for the tab in front.")
+    if MAC:
+        combo = mac.combo(combo)
     kb = _keyboard()
     names = {"control": "ctrl", "win": "cmd", "windows": "cmd", "super": "cmd", "escape": "esc", "return": "enter",
              "del": "delete", "pageup": "page_up", "pagedown": "page_down"}
@@ -512,6 +542,8 @@ def _endpoint():
 
 
 def volume(level=None, change=None, mute=None):
+    if MAC:
+        return mac.volume(level, change, mute)
     if WIN:
         ep = _endpoint()
         if mute is not None:
@@ -544,12 +576,16 @@ def brightness(level=None, change=None):
 
 
 def show_desktop():
+    if MAC:
+        return mac.show_desktop()
     if not WIN:
         raise ValueError("This works on Windows only.")
     powershell("(New-Object -ComObject Shell.Application).MinimizeAll()", 15)
 
 
 def start_uri(uri):
+    if MAC and uri.startswith("ms-settings:"):
+        mac.page(uri[12:].replace("privacy-", ""))
     if WIN:
         os.startfile(uri)
 
@@ -562,6 +598,8 @@ def media(action):
 
 
 def power(action):
+    if MAC:
+        return mac.power(action)
     if action == "lock":
         if WIN:
             ctypes.windll.user32.LockWorkStation()
@@ -586,8 +624,8 @@ def power(action):
 def work_monitor(rows=None):
     """The screen where the work is: that of the window in front, not counting AETHRON itself."""
     rows = rows or monitors()
-    if len(rows) > 1 and WIN:
-        w = next((w for w in windows() if w["title"] != "AETHRON" and not ctypes.windll.user32.IsIconic(ctypes.c_void_p(w["hwnd"]))), None)
+    if len(rows) > 1 and (WIN or MAC):
+        w = next((w for w in windows() if w["title"] != "AETHRON" and not (is_minimized(w["hwnd"]) if WIN else w["pid"] == os.getpid())), None)
         if w:
             return monitor_of(w["hwnd"], rows) or rows[0]
     return next((m for m in rows if m["main"]), rows[0])
@@ -679,6 +717,9 @@ def run_python(code, timeout=60, cancel=None):
 
 # ---- start with Windows -------------------------------------------------------
 def launch_command(background=False):
+    bundle = Path.home() / "Applications/AETHRON.app"
+    if MAC and bundle.exists():
+        return ["/usr/bin/open", "-a", str(bundle)] + (["--args", "--background"] if background else [])
     if getattr(sys, "frozen", False):
         cmd = [sys.executable]
     else:
@@ -689,8 +730,10 @@ def launch_command(background=False):
 
 
 def autostart(on):
+    if MAC:
+        return mac.autostart(on, launch_command(True))
     if not WIN:
-        raise ValueError("Start with Windows works on Windows only.")
+        raise ValueError("Starting with the computer works on Windows and Mac only.")
     import winreg
     with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Run", 0,
                         winreg.KEY_SET_VALUE) as key:

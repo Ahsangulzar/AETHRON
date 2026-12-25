@@ -494,7 +494,7 @@ def touch():
 @action
 def toolbox():
     return {"modes": modes.snapshot(), "timers": timers.all(), "watches": watch.all(), "minutes": minutes.snapshot(), "guard": guard.snapshot(), "own_tools": own_tools.listing(),
-            "home": bool(settings["ha_url"] and vault.get("homeassistant")), "home_url": settings["ha_url"], "windows": system.WIN}
+            "home": bool(settings["ha_url"] and vault.get("homeassistant")), "home_url": settings["ha_url"], "windows": system.WIN or system.MAC}
 
 
 @action

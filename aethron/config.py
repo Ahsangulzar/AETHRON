@@ -56,8 +56,8 @@ DEFAULTS = {
     "open_dashboard": True,
     "sfx": True,
     "sfx_volume": 50,
-    "look": "command",
-    "theme": "gold",
+    "look": "titan",
+    "theme": "arc",
     "fullscreen": False,
     "barge_in": True,              # "Hey Aethron" stops an answer
     "talk_over": False,            # any voice stops an answer; needs a quiet room
@@ -139,7 +139,7 @@ class Settings:
         self._lock = threading.RLock()
         self.data = copy.deepcopy(DEFAULTS)
         if not path.exists():
-            self.data["version"] = 6
+            self.data["version"] = 7
         else:
             try:
                 saved = json.loads(path.read_text("utf-8"))
@@ -155,14 +155,14 @@ class Settings:
                     self.data["boot_seconds"] = max(self.data["boot_seconds"], 9)
                 if self.data["version"] < 5:                      # 1.7: the command centre; the earlier looks stay under Looks
                     self.data["look"], self.data["theme"] = "command", "gold"
-                if self.data["look"] == "face":                   # 2.1.1: this look is gone
-                    self.data["look"] = "gyro"
+                if self.data["look"] == "face" or self.data["version"] < 7 and self.data["look"] in ("command", "gyro"):      # 2.2: Titan is the main screen; the others stay under Looks
+                    self.data["look"], self.data["theme"] = "titan", "arc"
                 if self.data["version"] < 6:                      # 1.8: work goes on when the user does not answer
                     self.data["auto_approve"], self.data["auto_after"] = True, 5
             except (ValueError, OSError, AttributeError, TypeError):
                 path.replace(path.with_suffix(".broken.json"))
                 self.data = copy.deepcopy(DEFAULTS)
-            self.data["version"] = 6
+            self.data["version"] = 7
 
     def __getitem__(self, key):
         return self.data[key]
