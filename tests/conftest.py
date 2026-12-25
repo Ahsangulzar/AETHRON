@@ -1,0 +1,41 @@
+import os
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+from pathlib import Path
+
+os.environ["AETHRON_HOME"] = tempfile.mkdtemp(prefix="aethron-test-")
+os.environ["AETHRON_NO_KEYRING"] = "1"
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+import pytest  # noqa: E402
+
+PORT = 9917
+
+
+@pytest.fixture(scope="session", autouse=True)
+def provider():
+    p = subprocess.Popen([sys.executable, str(Path(__file__).parent / "mock_provider.py"), str(PORT)])
+    for _ in range(50):
+        try:
+            urllib.request.build_opener(urllib.request.ProxyHandler({})).open(f"http://127.0.0.1:{PORT}/v1/models")
+            break
+        except OSError:
+            time.sleep(0.1)
+    from aethron.config import settings
+    settings.update({"custom_base": f"http://127.0.0.1:{PORT}/v1", "provider_order": ["custom"], "models": {"custom": "mock-large"},
+                     "speak": "never", "sfx": False})
+    yield
+    p.kill()
+
+
+@pytest.fixture(autouse=True)
+def balanced():
+    from aethron import approvals
+    from aethron.config import settings
+    from aethron.llm import llm
+    settings.update({"access": "balanced", "models": {"custom": "mock-large"}})
+    llm.cool.clear()
+    approvals.pending.clear()
