@@ -139,13 +139,13 @@ def test_damaged_files_do_not_stop_the_start(tmp_path, name, data):
 def test_update_from_the_last_version(tmp_path):
     (tmp_path / "settings.json").write_text(json.dumps({"version": 3, "user_name": "Ali", "fullscreen": True, "boot_seconds": 5, "look": "galaxy", "theme": "violet"}))
     r = start(tmp_path, "from aethron.config import settings as s; print(s['user_name'], s['fullscreen'], s['boot_seconds'], s['look'], s['version'])")
-    assert r.stdout.split() == ["Ali", "False", "9", "command", "6"]
+    assert r.stdout.split() == ["Ali", "False", "9", "titan", "7"]
 
 
 def test_a_look_chosen_after_the_update_is_kept(tmp_path):
     (tmp_path / "settings.json").write_text(json.dumps({"version": 5, "look": "galaxy", "theme": "violet"}))
     r = start(tmp_path, "from aethron.config import settings as s; print(s['look'], s['theme'], s['version'])")
-    assert r.stdout.split() == ["galaxy", "violet", "6"]
+    assert r.stdout.split() == ["galaxy", "violet", "7"]
 
 
 def test_secrets_are_hidden():
