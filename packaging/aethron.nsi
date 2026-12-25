@@ -1,5 +1,8 @@
 ; makensis -DAPP=<source folder> -DRUNTIME=<Windows Python 3.12 with requirements.txt installed> -DOUT=<file.exe> aethron.nsi
+; the official NSIS for Windows has no 64 bit stub: add -DX86 there. The program itself stays 64 bit
+!ifndef X86
 Target amd64-unicode
+!endif
 Unicode true
 !include MUI2.nsh
 Name "AETHRON"
