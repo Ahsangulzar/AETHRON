@@ -43,7 +43,22 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" /DX86 "/DAPP=$pwd" "/DRUNTIME=$pwd\runtime" "/DOUT=$pwd\dist\AETHRON-Setup-$v.exe" packaging\aethron.nsi
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          cd dist; Get-FileHash * -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Out-File -Encoding ascii SHA256SUMS.txt
+          cd dist; Get-FileHash AETHRON* -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Out-File -Encoding ascii SHA256SUMS.txt
+      - name: Install it and start it
+        shell: pwsh
+        run: |
+          Start-Process -Wait (Get-Item dist\AETHRON-Setup-*.exe).FullName /S
+          $d = "$env:LOCALAPPDATA\Programs\AETHRON"
+          $p = Start-Process -PassThru "$d\runtime\python.exe" "`"$d\app\AETHRON.pyw`" --no-window" -RedirectStandardOutput out.txt -RedirectStandardError err.txt
+          $url = $null
+          foreach ($i in 1..60) { Start-Sleep 1; $url = Select-String -Path out.txt -Pattern "http://127\S+" | Select-Object -First 1; if ($url) { break } }
+          Get-Content out.txt, err.txt | Select-Object -Last 15
+          if (-not $url) { throw "The installed program did not start." }
+          $page = Invoke-WebRequest $url.Matches[0].Value -SessionVariable web
+          if ($page.StatusCode -ne 200 -or $page.Content -notmatch "AETHRON") { throw "The installed program did not answer." }
+          & "$d\runtime\python.exe" "$d\app\AETHRON.pyw" --quit
+          if (-not $p.WaitForExit(20000)) { $p.Kill() }
+          exit 0
       - shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
