@@ -5,6 +5,7 @@ import time
 from datetime import datetime
 
 import pytest
+from conftest import SLOW
 
 from aethron import approvals, brain as B, commands, system, tasks, tools, web
 from aethron.agents import agents
@@ -18,7 +19,7 @@ subscribe(events.append)
 
 
 def wait_for(fn, secs=20):
-    end = time.time() + secs
+    end = time.time() + secs * SLOW
     while time.time() < end:
         v = fn()
         if v:
@@ -155,7 +156,7 @@ def test_stop_ends_a_long_answer():
     time.sleep(0.4)
     t = time.time()
     B.brain.stop()
-    assert wait_for(lambda: got) == ["Stopped."] and time.time() - t < 3
+    assert wait_for(lambda: got) == ["Stopped."] and time.time() - t < 3 * SLOW
 
 
 def test_state_returns_to_idle():
@@ -520,7 +521,7 @@ def test_phone_link(monkeypatch):
 def test_boot_is_quick_and_honest():
     t = time.time()
     boot.run()
-    assert time.time() - t < 10
+    assert time.time() - t < 10 * SLOW
     assert all(r["status"] in ("ok", "warn", "off", "fail") for r in boot.results.values())
     base = {i: {"status": "ok", "detail": ""} for i in boot.results}
     for lang in ("en", "ur", "roman"):

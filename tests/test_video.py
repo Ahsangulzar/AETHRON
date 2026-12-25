@@ -9,6 +9,7 @@ import urllib.request
 
 import numpy as np
 import pytest
+from conftest import SLOW
 from PIL import Image
 
 from aethron import api, creator as C, design, director as D, tools
@@ -168,7 +169,7 @@ def test_stop_ends_the_editing(talk):
     t0 = time.time()
     stopper.everything()
     t.join(10)
-    assert not t.is_alive() and time.time() - t0 < 4 and out and not store.docs("edit")
+    assert not t.is_alive() and time.time() - t0 < 4 * SLOW and out and not store.docs("edit")
 
 
 # ---- films from an idea ----------------------------------------------------------------

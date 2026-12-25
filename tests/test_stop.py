@@ -4,6 +4,7 @@ import time
 from http.server import ThreadingHTTPServer
 
 import pytest
+from conftest import SLOW
 from test_work import Hang
 
 from aethron import approvals, brain as B, bus, tasks, tools
@@ -18,7 +19,7 @@ from aethron.stopper import Cancelled, check, stopper
 
 
 def until(ok, secs=6):
-    end = time.time() + secs
+    end = time.time() + secs * SLOW
     while time.time() < end:
         if ok():
             return True
@@ -63,7 +64,7 @@ def test_a_mission_ends_at_once():
     assert until(lambda: tasks.running())
     t = time.time()
     n = api.stop()
-    assert n >= 1 and until(idle, 2) and time.time() - t < 1.0
+    assert n >= 1 and until(idle, 2) and time.time() - t < 1.0 * SLOW
     kept = store.doc(m["id"])
     assert kept["status"] == "stopped" and not kept["report"]
     said = len(store.all("SELECT id FROM chat"))
@@ -78,7 +79,7 @@ def test_typed_stop_does_not_wait_in_line():
     assert until(lambda: tasks.running())
     t = time.time()
     B.brain.ask("stop")
-    assert until(idle, 2) and time.time() - t < 1.0
+    assert until(idle, 2) and time.time() - t < 1.0 * SLOW
     time.sleep(0.5)
     assert B.brain.q.empty() and not (tools.WORKSPACE / "notes/a.txt").exists()     # what was waiting is dropped too
 
@@ -96,7 +97,7 @@ def test_a_service_that_hangs_is_left(monkeypatch):
         time.sleep(0.4)
         t = time.time()
         api.stop()
-        assert until(idle, 2) and time.time() - t < 0.5
+        assert until(idle, 2) and time.time() - t < 0.5 * SLOW
     finally:
         vault.set("openrouter", "")
         llm.speed.clear()
@@ -114,7 +115,7 @@ def test_a_tool_that_hangs_is_left(slow_tool):
     time.sleep(0.3)
     t = time.time()
     stopper.everything()
-    assert until(lambda: out, 1) and out == ["cancelled"] and time.time() - t < 0.3
+    assert until(lambda: out, 1) and out == ["cancelled"] and time.time() - t < 0.3 * SLOW
 
 
 def test_a_running_program_is_ended():

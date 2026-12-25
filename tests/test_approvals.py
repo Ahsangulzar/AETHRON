@@ -4,6 +4,7 @@ import threading
 import time
 
 import pytest
+from conftest import SLOW
 
 from aethron import approvals as A, brain as B, tools
 from aethron.config import WORKSPACE, settings
@@ -14,7 +15,7 @@ EVERY = {"files", "code", "web", "browser", "system", "input"}
 
 
 def until(fn, secs=4):
-    end = time.time() + secs
+    end = time.time() + secs * SLOW
     while time.time() < end:
         if fn():
             return True

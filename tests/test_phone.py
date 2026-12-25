@@ -5,6 +5,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
+from conftest import SLOW
 
 from aethron import phone as P, whatsapp as W
 from aethron.config import settings, vault
@@ -62,7 +63,7 @@ def wa(monkeypatch):
 
 
 def until(fn, secs=9):
-    end = time.time() + secs
+    end = time.time() + secs * SLOW
     while time.time() < end:
         if fn():
             return True

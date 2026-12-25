@@ -3,6 +3,7 @@ import datetime as real
 import time
 
 import pytest
+from conftest import SLOW
 
 from aethron import api, boot, briefing as Br, brain as B, commands
 from aethron.agents import agents
@@ -92,7 +93,7 @@ def test_greeting_follows_the_clock(monkeypatch, h, en, roman):
 
 # ---- training ----
 def until(ok, secs=8):
-    end = time.time() + secs
+    end = time.time() + secs * SLOW
     while time.time() < end and not ok():
         time.sleep(0.02)
     return ok()

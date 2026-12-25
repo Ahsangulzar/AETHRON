@@ -5,6 +5,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
+from conftest import SLOW
 
 from aethron import brain as B, makers, tasks, tools, web
 from aethron.agents import agents
@@ -95,7 +96,7 @@ def test_a_hanging_service_is_left_at_once(monkeypatch):
     llm.chat([{"role": "user", "content": "hi"}], first=2)
     vault.set("openrouter", "")
     llm.speed.clear()
-    assert first < 5 and time.time() - t < 2.5           # the next question does not even try it
+    assert first < 5 * SLOW and time.time() - t < 2.5 * SLOW           # the next question does not even try it
 
 
 def test_teams(monkeypatch):

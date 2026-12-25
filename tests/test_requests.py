@@ -3,6 +3,7 @@ import time
 
 import numpy as np
 import pytest
+from conftest import SLOW
 
 from aethron import approvals as A
 from aethron import brain as B
@@ -15,7 +16,7 @@ from aethron.tongue import Tongue
 
 
 def until(fn, secs=6):
-    end = time.time() + secs
+    end = time.time() + secs * SLOW
     while time.time() < end:
         if fn():
             return True

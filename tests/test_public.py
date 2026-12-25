@@ -157,6 +157,8 @@ def test_no_secret_or_personal_data_in_the_source():
     import re
     bad = re.compile(rb"AIza[\w-]{30}|gsk_[A-Za-z0-9]{40}|sk-or-v1-\w{40}|/home/claude|/root/")
     for p in ROOT.rglob("*"):
+        if p.relative_to(ROOT).parts[0] in ("runtime", "rt", ".venv", "venv", "dist", ".git"):
+            continue                                 # other people's code
         if p.is_file() and p.suffix in (".py", ".js", ".md", ".txt", ".html", ".css", ".nsi", ".yml", ".bat", ".pyw") and p.name != "test_public.py":
             assert not bad.search(p.read_bytes()), p
     assert WORKSPACE.exists()

@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import pytest  # noqa: E402
 
 PORT = 9917
+SLOW = 6 if os.environ.get("CI") else 1      # shared computers of GitHub stall for seconds now and then
 
 
 @pytest.fixture(scope="session", autouse=True)

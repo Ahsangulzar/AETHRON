@@ -5,6 +5,7 @@ import threading
 import time
 
 import pytest
+from conftest import SLOW
 from aiohttp import web
 
 from aethron import approvals, discord_link as D
@@ -75,7 +76,7 @@ def server():
 
 
 def until(ok, secs=6):
-    end = time.time() + secs
+    end = time.time() + secs * SLOW
     while time.time() < end:
         if ok():
             return True

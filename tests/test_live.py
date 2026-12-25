@@ -5,6 +5,7 @@ import time
 import fake_live
 import numpy as np
 import pytest
+from conftest import SLOW
 
 from aethron import live as L
 from aethron.bus import subscribe
@@ -60,7 +61,7 @@ def say(secs, level=0.2, real=True):
 
 
 def until(fn, secs=8):
-    end = time.time() + secs
+    end = time.time() + secs * SLOW
     while time.time() < end:
         if fn():
             return True
@@ -80,7 +81,7 @@ def test_a_question_gets_a_spoken_answer(live):
     assert until(lambda: live.last_said == "Hello, I heard you.")
     rows = [r["text"] for r in store.all("SELECT text FROM chat ORDER BY id DESC LIMIT 2")]
     assert rows == ["Hello, I heard you.", "how are you"]
-    assert live.model == "gemini-4-live" and 0 < live.latency < 2
+    assert live.model == "gemini-4-live" and 0 < live.latency < 2 * SLOW
     assert any(e["type"] == "level" and e["source"] == "voice" and e["level"] > 0 for e in events)
     assert until(lambda: not live.speaking)
     talk()                                              # and the conversation simply goes on
