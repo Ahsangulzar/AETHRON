@@ -1,7 +1,5 @@
 # AETHRON, the full guide
 
-Roman Urdu: [SHURU KAREIN.txt](../SHURU%20KAREIN.txt)
-
 1. [Talking to it](#talking-to-it)
 2. [Stopping it](#stopping-it)
 3. [Giving work to agents](#giving-work-to-agents)
@@ -31,7 +29,7 @@ Roman Urdu: [SHURU KAREIN.txt](../SHURU%20KAREIN.txt)
 | **Ctrl+Alt+A** | Works in every program |
 | Your own phrase | Settings, Extra wake phrases |
 
-Then speak in English, Urdu or Roman Urdu. Everyday commands work without any key: "open Chrome", "volume 40", "screenshot", "what time is it", "youtube tab band karo". The Voice screen lists them all.
+Then speak in English, Urdu or Roman Urdu. Everyday commands work without any key: "open Chrome", "volume 40", "screenshot", "what time is it", "close the YouTube tab". The Voice screen lists them all.
 
 Three ways to talk, on the Voice screen: **After I call you**, **Talk freely** (the microphone stays open) and **Step by step** (with the voice you choose, for example ElevenLabs). "Hey Aethron" or the Interrupt button breaks an answer off.
 
@@ -41,7 +39,7 @@ Three ways to talk, on the Voice screen: **After I call you**, **Talk freely** (
 
 | How | Where |
 |---|---|
-| "stop", "ruk jao" | In a conversation, or after Hey Aethron |
+| Say **"stop"** | In a conversation, or after Hey Aethron |
 | **Esc** or the Stop button | In AETHRON's window |
 | **Ctrl+Alt+X** | In every program |
 | **/stop** | From your phone |
@@ -147,7 +145,7 @@ Write **rules** that hold for every task ("prices always in rupees") and teach *
 
 ## Looks
 
-Press **Looks**, or say "gyro look lagao", "titan look", "make it red". On a slow computer choose a lower picture quality in Settings.
+Press **Looks**, or say "gyro look", "titan look", "make it red". On a slow computer choose a lower picture quality in Settings.
 
 ![The 18 looks](looks.jpg)
 
