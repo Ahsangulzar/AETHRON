@@ -1,0 +1,27 @@
+--prefer-binary
+aiohttp>=3.10
+requests>=2.32
+psutil>=6
+keyring>=25
+numpy>=2.0
+Pillow>=10
+mss>=9
+pynput>=1.7.7
+send2trash>=1.8
+ddgs>=9
+pywebview>=5.3
+pystray>=0.19.5
+sounddevice>=0.5
+miniaudio>=1.61
+edge-tts>=7.4.2
+gTTS>=2.5.4
+SpeechRecognition>=3.14
+pocketsphinx>=5.0.4
+playwright>=1.49
+pycaw>=20240210; sys_platform == "win32"
+comtypes>=1.4; sys_platform == "win32"
+uiautomation>=2.0.20; sys_platform == "win32"
+openpyxl>=3.1
+imageio-ffmpeg>=0.6
+segno>=1.6
+pypdf>=5
