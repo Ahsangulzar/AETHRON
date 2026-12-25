@@ -9,6 +9,9 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest]
         python: ["3.10", "3.12", "3.13"]
+        include:
+          - {os: macos-latest, python: "3.12"}
+          - {os: macos-latest, python: "3.13"}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
@@ -24,5 +27,38 @@ jobs:
       - run: ruff check --select F,E9 aethron
       - if: runner.os == 'Linux'
         run: xvfb-run -a python -m pytest -q --reruns 2 --reruns-delay 3 tests
-      - if: runner.os == 'Windows'
+      - if: runner.os != 'Linux'
         run: python -m pytest -q --reruns 2 --reruns-delay 3 tests
+  mac-install:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install with the one-file installer
+        run: |
+          python3 packaging/make_single.py AETHRON_INSTALL.py
+          python3 AETHRON_INSTALL.py --console --no-start || { tail -40 ~/Library/AETHRON-app/install.log; exit 1; }
+          plutil -lint ~/Applications/AETHRON.app/Contents/Info.plist
+          ls -la ~/Applications/AETHRON.app/Contents/Resources
+      - name: Start it like a user
+        run: |
+          open -a ~/Applications/AETHRON.app
+          d="$HOME/Library/Application Support/AETHRON"
+          for i in $(seq 60); do [ -f "$d/runtime.json" ] && break; sleep 1; done
+          sleep 15
+          cat "$d/crash.log" 2>/dev/null || true
+          ~/Library/AETHRON-app/env/bin/python - <<'PY'
+          import json, sys, urllib.request, http.cookiejar
+          from pathlib import Path
+          sys.path.insert(0, str(Path.home() / "Library/AETHRON-app/app"))
+          r = json.loads((Path.home() / "Library/Application Support/AETHRON/runtime.json").read_text())
+          page = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())).open(f"http://127.0.0.1:{r['port']}/?k={r['token']}").read()
+          assert b"AETHRON" in page
+          from aethron import mac
+          from aethron.config import store
+          rows = [w for w in mac.windows() if w["rect"][2] - w["rect"][0] > 700]
+          print("windows:", rows)
+          for x in store.all("SELECT * FROM log ORDER BY id DESC LIMIT 15"):
+              print(dict(x))
+          assert any("AETHRON" in w["title"] or "ython" in w["app"] for w in rows), "no window"
+          PY
