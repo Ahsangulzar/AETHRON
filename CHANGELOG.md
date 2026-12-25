@@ -1,11 +1,12 @@
 # Changes
 
 ## 2.1.2
+- Fixed: with Python 3.10 and 3.11 a request for an entry that no longer exists waited for ever.
 - First public version on GitHub, with a [full guide](docs/GUIDE.md), a way to contribute and pictures of the screens.
 - The wake word model is packed. The download is smaller; it is unpacked once at the first start.
 
 ## 2.1.1
-- **New look, Gyro, in the place of Face**: five steel rings, one hung in the other, round a core of light. They open when AETHRON listens, race while it works, and whoever works runs along a ring in its own colour. Face was slow and stiff and is gone; who had chosen it, gets Gyro. Say "gyro look lagao". The machine head is still there as Titan.
+- **New look, Gyro, in the place of Face**: five steel rings, one hung in the other, round a core of light. They open when AETHRON listens, race while it works, and whoever works runs along a ring in its own colour. Face was slow and stiff and is gone; who had chosen it, gets Gyro. Say "gyro look". The machine head is still there as Titan.
 - **Smoother main screen in every look**: only the part that moves is drawn again. If a computer still cannot keep up, AETHRON draws a lighter picture by itself for that session.
 
 ## 2.1.0
@@ -20,7 +21,7 @@
 - **The face is new**: a sculpted head of light that turns, looks at you, blinks and speaks. New looks Warp, Radar and Mandala.
 
 ## 2.0.1
-- **New look, Simple**: black, one ring of coloured light that moves with the voice, one line to write in. Say "simple look lagao" or press Looks.
+- **New look, Simple**: black, one ring of coloured light that moves with the voice, one line to write in. Say "simple look" or press Looks.
 - Fixed: with the look Titan, the body of the look before it (a cube, a galaxy) stayed on top of the head.
 - **A professional standard for each of the 14 agents**: how to go about the work and when it is finished. It works at once with your existing agents.
 - **The check at the end reads the finished files.** Sheets and documents are opened, posts are looked at. Empty columns, too few rows, placeholders and misspelled words send the agent back.
@@ -89,7 +90,7 @@
 - The panel on the right fits every window size.
 
 ## 1.5.0
-- **Stop** ends everything at once: chat, agents, missions, teams, calls, programs, mouse and voice. Button, Esc, Ctrl+Alt+X, or saying "stop" or "ruk jao".
+- **Stop** ends everything at once: chat, agents, missions, teams, calls, programs, mouse and voice. Button, Esc, Ctrl+Alt+X, or saying "stop".
 - **Several agents at the same time**: Assign work to several, one report for all. You can go on asking while work is running.
 - **Training**: rules, skills with your own phrase, corrections in reports, practice round. Everything can be read and removed.
 - **Tabs**: a page or file is opened once and found again. Closing closes that one tab, never your browser.

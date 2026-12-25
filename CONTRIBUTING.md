@@ -1,12 +1,12 @@
 # Contributing to AETHRON
 
-Thank you for helping. Small things count: a corrected Urdu sentence is as welcome as a new tool. Write in English, Urdu or Roman Urdu.
+Thank you for helping. Small things count: a corrected sentence is as welcome as a new tool. Please write issues, comments and code in English.
 
 ## Without code
 
 - **Try it on your PC** and open an [issue](https://github.com/Ahsangulzar/AETHRON/issues/new/choose) when something is wrong. System check, Copy the report gives us what we need; it holds no keys, but look it over.
 - **Suggest** a feature with the "Idea" form.
-- **Improve the guide**: `README.md`, `docs/GUIDE.md`, `SHURU KAREIN.txt`.
+- **Improve the guide**: `README.md`, `docs/GUIDE.md`.
 
 ## With code
 

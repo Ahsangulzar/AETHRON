@@ -6,7 +6,7 @@ A personal AI assistant for Windows with a voice, a team of 16 agents and contro
 
 Say "Hey Aethron, find 20 dentists in Lahore and put them in Excel", and an agent searches, checks and saves the sheet while you do something else. AETHRON talks English, Urdu and Roman Urdu, runs on free API keys, and asks before it does anything sensitive.
 
-[Install](#install) · [First ten minutes](#first-ten-minutes) · [What it can do](#what-it-can-do) · [Full guide](docs/GUIDE.md) · [Roman Urdu guide](SHURU%20KAREIN.txt) · [Contribute](#contribute) · [Support the project](#support-the-project)
+[Install](#install) · [First ten minutes](#first-ten-minutes) · [What it can do](#what-it-can-do) · [Full guide](docs/GUIDE.md) · [Contribute](#contribute) · [Support the project](#support-the-project)
 
 > AETHRON can control your computer. Read [SECURITY.md](SECURITY.md) first and keep the standard permission mode.
 
@@ -77,9 +77,9 @@ The installer has no paid signature, so Windows may warn you: **More info**, the
 3. Add a [Groq key](https://console.groq.com/keys) as well. When one service reaches its limit, AETHRON goes on with the next.
 4. Open **Voice** and press **Test my voice**.
 5. Say "Hey Aethron, what can you do?"
-6. Try: "Lahore mein 20 gym dhoondo aur Excel sheet banao", "admissions ke liye post banao, 3 options", "coding mode", "computer saaf karo".
+6. Try: "find 20 gyms in Lahore and make an Excel sheet", "design a post for our admissions, 3 options", "coding mode", "clean my computer".
 
-To stop everything at once: say **"stop"** or **"ruk jao"**, press **Esc** in the window, or **Ctrl+Alt+X** anywhere.
+To stop everything at once: say **"stop"**, press **Esc** in the window, or **Ctrl+Alt+X** anywhere.
 
 The [full guide](docs/GUIDE.md) explains every screen: email, social media, phone, video, training, security and what to do when something does not work.
 
@@ -129,7 +129,7 @@ There is no AETHRON server and no tracking. What you say or type after waking it
 
 ## Contribute
 
-Everybody is welcome, also without code: testing on your PC, reporting a fault, correcting Urdu, a new look, a new tool, better instructions for an agent. [CONTRIBUTING.md](CONTRIBUTING.md) shows the way from the first copy to a pull request.
+Everybody is welcome, also without code: testing on your PC, reporting a fault, better wording, a new look, a new tool, better instructions for an agent. [CONTRIBUTING.md](CONTRIBUTING.md) shows the way from the first copy to a pull request.
 
 ```
 git clone https://github.com/Ahsangulzar/AETHRON.git
