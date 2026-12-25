@@ -41,7 +41,7 @@ jobs:
           $v = $env:TAG.TrimStart("v")
           runtime\python.exe packaging\make_single.py dist\AETHRON_INSTALL.py
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" "/DAPP=$pwd" "/DRUNTIME=$pwd\runtime" "/DOUT=$pwd\dist\AETHRON-Setup-$v.exe" packaging\aethron.nsi
+          & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" /DX86 "/DAPP=$pwd" "/DRUNTIME=$pwd\runtime" "/DOUT=$pwd\dist\AETHRON-Setup-$v.exe" packaging\aethron.nsi
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           cd dist; Get-FileHash * -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Out-File -Encoding ascii SHA256SUMS.txt
       - shell: bash
