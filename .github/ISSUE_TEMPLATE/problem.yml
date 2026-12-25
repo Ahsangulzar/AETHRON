@@ -1,0 +1,14 @@
+name: Something does not work
+description: Tell us what happened
+body:
+  - type: textarea
+    attributes:
+      label: "What did you do, and what happened instead?"
+    validations: {required: true}
+  - type: textarea
+    attributes:
+      label: Report
+      description: "Open System check, press Check everything, then Copy the report, and paste it here. It holds no keys; look it over before you send it."
+    validations: {required: true}
+  - type: input
+    attributes: {label: Windows version}
