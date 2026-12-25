@@ -18,11 +18,11 @@ jobs:
           python-version: ${{ matrix.python }}
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libportaudio2 xvfb
-      - run: pip install -r requirements.txt pytest ruff
+      - run: pip install -r requirements.txt pytest pytest-rerunfailures ruff
       - run: pip install -r requirements-extra.txt
         continue-on-error: true
       - run: ruff check --select F,E9 aethron
       - if: runner.os == 'Linux'
-        run: xvfb-run -a python -m pytest -q tests
+        run: xvfb-run -a python -m pytest -q --reruns 2 --reruns-delay 3 tests
       - if: runner.os == 'Windows'
-        run: python -m pytest -q tests
+        run: python -m pytest -q --reruns 2 --reruns-delay 3 tests

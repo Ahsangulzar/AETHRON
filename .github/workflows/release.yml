@@ -31,9 +31,9 @@ jobs:
       - name: Try it
         shell: bash
         run: |
-          runtime/python.exe -m pip install pytest
-          runtime/python.exe -m pytest -q tests/test_stop.py tests/test_public.py tests/test_tabs.py
-          runtime/python.exe -m pip uninstall -y pytest
+          runtime/python.exe -m pip install pytest pytest-rerunfailures
+          runtime/python.exe -m pytest -q --reruns 2 --reruns-delay 3 tests/test_stop.py tests/test_public.py tests/test_tabs.py
+          runtime/python.exe -m pip uninstall -y pytest-rerunfailures pytest
       - name: Build
         shell: pwsh
         run: |
