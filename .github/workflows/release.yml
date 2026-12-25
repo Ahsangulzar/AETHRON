@@ -1,0 +1,44 @@
+# A tag such as v1.5.0 builds the installers on Windows and puts them on the Releases page.
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: choco install nsis -y --no-progress
+      - name: Python with every component
+        shell: bash
+        run: |
+          uv python install 3.12 --install-dir rt
+          mv "$(ls -d rt/cpython-3.12*/ | head -1)" runtime
+          rm -f runtime/Lib/EXTERNALLY-MANAGED
+          runtime/python.exe -m pip install --no-warn-script-location -r requirements.txt -r requirements-extra.txt
+      - name: Try it
+        shell: bash
+        run: |
+          runtime/python.exe -m pip install pytest
+          runtime/python.exe -m pytest -q tests/test_stop.py tests/test_public.py tests/test_tabs.py
+          runtime/python.exe -m pip uninstall -y pytest
+      - name: Build
+        shell: pwsh
+        run: |
+          mkdir dist
+          $v = "${{ github.ref_name }}".TrimStart("v")
+          runtime\python.exe packaging\make_single.py dist\AETHRON_INSTALL.py
+          & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" "/DAPP=$pwd" "/DRUNTIME=$pwd\runtime" "/DOUT=$pwd\dist\AETHRON-Setup-$v.exe" packaging\aethron.nsi
+          cd dist; Get-FileHash * -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Out-File -Encoding ascii SHA256SUMS.txt
+      - shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${{ github.ref_name }}"
+          awk '/^## /{n++} n==1' CHANGELOG.md > notes.md
+          gh release view "$v" >/dev/null 2>&1 || gh release create "$v" --title "AETHRON $v" --notes-file notes.md
+          gh release upload "$v" dist/* --clobber
