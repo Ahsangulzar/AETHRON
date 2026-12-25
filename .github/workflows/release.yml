@@ -1,10 +1,18 @@
-# A tag such as v1.5.0 builds the installers on Windows and puts them on the Releases page.
+# A tag such as v2.1.2 builds the installers on Windows and puts them on the Releases page.
+# "Run workflow" builds them again for a tag that exists.
 name: release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag of the release, for example v2.1.2
+        required: true
 permissions:
   contents: write
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
 jobs:
   build:
     runs-on: windows-latest
@@ -17,7 +25,7 @@ jobs:
         shell: bash
         run: |
           uv python install 3.12 --install-dir rt
-          mv "$(ls -d rt/cpython-3.12*/ | head -1)" runtime
+          mv "$(ls -d rt/cpython-3.12.*/ | head -1)" runtime
           rm -f runtime/Lib/EXTERNALLY-MANAGED
           runtime/python.exe -m pip install --no-warn-script-location -r requirements.txt -r requirements-extra.txt
       - name: Try it
@@ -30,15 +38,16 @@ jobs:
         shell: pwsh
         run: |
           mkdir dist
-          $v = "${{ github.ref_name }}".TrimStart("v")
+          $v = $env:TAG.TrimStart("v")
           runtime\python.exe packaging\make_single.py dist\AETHRON_INSTALL.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" "/DAPP=$pwd" "/DRUNTIME=$pwd\runtime" "/DOUT=$pwd\dist\AETHRON-Setup-$v.exe" packaging\aethron.nsi
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           cd dist; Get-FileHash * -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Out-File -Encoding ascii SHA256SUMS.txt
       - shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          v="${{ github.ref_name }}"
           awk '/^## /{n++} n==1' CHANGELOG.md > notes.md
-          gh release view "$v" >/dev/null 2>&1 || gh release create "$v" --title "AETHRON $v" --notes-file notes.md
-          gh release upload "$v" dist/* --clobber
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "AETHRON $TAG" --notes-file notes.md
+          gh release upload "$TAG" dist/* --clobber
