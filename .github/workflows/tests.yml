@@ -1,0 +1,28 @@
+name: tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        python: ["3.10", "3.12", "3.13"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libportaudio2 xvfb
+      - run: pip install -r requirements.txt pytest ruff
+      - run: pip install -r requirements-extra.txt
+        continue-on-error: true
+      - run: ruff check --select F,E9 aethron
+      - if: runner.os == 'Linux'
+        run: xvfb-run -a python -m pytest -q tests
+      - if: runner.os == 'Windows'
+        run: python -m pytest -q tests
