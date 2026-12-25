@@ -21,6 +21,14 @@ CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inlin
        "script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
 
 
+def _answer(fn, args):
+    """Runs one action. A StopIteration (an id that does not exist) cannot travel through a future: before Python 3.12 the request would wait for ever."""
+    try:
+        return fn(**args)
+    except StopIteration:
+        raise ValueError("That entry no longer exists.") from None
+
+
 class Server:
     def __init__(self, port=0):
         self.port, self.token = port, secrets.token_urlsafe(32)
@@ -112,7 +120,7 @@ class Server:
             args = await req.json()
             if not isinstance(args, dict):
                 raise ValueError("The request is not valid.")
-            result = await self.loop.run_in_executor(None, lambda: fn(**args))
+            result = await self.loop.run_in_executor(None, _answer, fn, args)
             return web.json_response({"result": result}, dumps=lambda o: json.dumps(o, ensure_ascii=False, default=str))
         except Exception as e:
             return web.json_response({"error": redact(e)[:400] or type(e).__name__}, status=400)

@@ -314,7 +314,11 @@ def tick():
 def _out(id_):
     from .brain import brain
     from .phone import phone
-    p = publish_now(id_)
+    try:
+        p = publish_now(id_)
+    except (ValueError, StopIteration) as e:              # withdrawn or deleted in the meantime
+        log(f"A post was not sent: {e}")
+        return
     text = f"Posted: {p.get('title')}." if p["status"] == "posted" else f"The post {p.get('title')} did not go out completely: {p['error']}"
     brain.announce(text)
     phone.notify("missions", text)

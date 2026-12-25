@@ -87,7 +87,7 @@ class Guard:
         while self.on and self.since == mine:
             time.sleep(0.5)
             now = last_input()
-            if now != seen and time.time() > self.quiet:
+            if now != seen and time.time() > self.quiet and self.on and self.since == mine:
                 return self._alarm()
             seen = now
 
