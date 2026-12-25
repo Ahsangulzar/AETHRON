@@ -7,8 +7,8 @@ OutFile "${OUT}"
 InstallDir "$LOCALAPPDATA\Programs\AETHRON"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
-!define MUI_ICON "${APP}/aethron/ui/icon.ico"
-!define MUI_UNICON "${APP}/aethron/ui/icon.ico"
+!define MUI_ICON "${APP}\aethron\ui\icon.ico"
+!define MUI_UNICON "${APP}\aethron\ui\icon.ico"
 !define MUI_FINISHPAGE_RUN
 !define MUI_FINISHPAGE_RUN_TEXT "Start AETHRON"
 !define MUI_FINISHPAGE_RUN_FUNCTION Launch
@@ -30,9 +30,9 @@ Section
     Sleep 1500
   RMDir /r "$INSTDIR\app"
   SetOutPath "$INSTDIR\app"
-  File /r /x .git /x .github /x .venv /x __pycache__ /x .pytest_cache /x .ruff_cache /x runtime /x rt /x dist /x tests "${APP}/*.*"
+  File /r /x .git /x .github /x .venv /x __pycache__ /x .pytest_cache /x .ruff_cache /x runtime /x rt /x dist /x tests "${APP}\*.*"
   SetOutPath "$INSTDIR\runtime"
-  File /r /x __pycache__ "${RUNTIME}/*.*"
+  File /r /x __pycache__ "${RUNTIME}\*.*"
   SetOutPath "$INSTDIR\app"
   DetailPrint "Preparing for a fast start..."
   nsExec::Exec '"$INSTDIR\runtime\python.exe" -m compileall -q "$INSTDIR\app\aethron" "$INSTDIR\runtime\Lib"'
