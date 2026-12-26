@@ -146,6 +146,7 @@ def test_what_may_be_cleared_asks_first(monkeypatch, tmp_path):
 
 
 def test_network_check(monkeypatch):
+    monkeypatch.setattr(upkeep.system, "MAC", False)      # the firewall of a real Mac would count
     monkeypatch.setattr(upkeep, "ports", lambda: [{"port": 3389, "program": "svchost.exe", "risk": upkeep.RISKY_PORTS[3389]}])
     monkeypatch.setattr(upkeep, "_ping", lambda: 20)
     monkeypatch.setattr(upkeep, "speed", lambda: 40.0)
