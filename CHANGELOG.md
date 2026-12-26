@@ -1,5 +1,9 @@
 # Changes
 
+## Next
+- Fixed: with many agents in a team call, the ring covered the name of the agent who was speaking.
+- New pictures of the program and the phone app.
+
 ## 2.2.0
 - **AETHRON runs on the Mac**: one file installs it, and it opens from the Applications folder. Voice, agents, mouse and keyboard, windows, tabs, volume and settings work with macOS' own means.
 - **AETHRON for Android and iPhone**: an app from the web page that goes on the home screen. Talk, 14 agents that work at once and check their result, photos and files, reports to share. It works without a computer.

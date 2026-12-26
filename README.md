@@ -2,7 +2,7 @@
 
 A personal AI assistant for Windows and Mac, with a voice, a team of 16 agents and control of your computer. An app for Android and iPhone goes with it. Written in Python, free, MIT licence.
 
-![AETHRON's main screen with three agents at work](docs/home.jpg)
+![AETHRON on a laptop and a phone, three agents at work](docs/home.jpg)
 
 Say "Hey Aethron, find 20 dentists in Lahore and put them in Excel", and an agent searches, checks and saves the sheet while you do something else. AETHRON talks English, Urdu and Roman Urdu, runs on free API keys, and asks before it does anything sensitive.
 
@@ -89,7 +89,7 @@ Open **[ahsangulzar.github.io/AETHRON/app](https://ahsangulzar.github.io/AETHRON
 | Android, in Chrome | Three dots, **Install app** |
 | iPhone, in Safari | Share, **Add to Home Screen** |
 
-![The phone app: greeting, talk and agents](docs/phone.jpg)
+![The phone app: greeting, work, talk, agents and a report](docs/phone.jpg)
 
 It works without a computer: voice in many languages, 14 agents, photos and PDF files, reports you can share or save as a sheet. It needs a free [Gemini key](https://aistudio.google.com/apikey); keys, talk and reports stay on the phone. A phone does not let an app control other apps or listen for "Hey Aethron" in the background, so calls, messages and mails open ready written and you press send. To steer your computer from the phone, use the **Phone** screen of the computer version.
 
