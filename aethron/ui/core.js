@@ -1,5 +1,6 @@
 /* The core: a particle sphere (WebGL) inside instrument rings (2D canvas). Every movement follows a real state. */
 "use strict";
+const MAC = () => typeof S !== "undefined" && S.platform === "Darwin";
 (() => {
   const VERT = `#version 300 es
   precision highp float;

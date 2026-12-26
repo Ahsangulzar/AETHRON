@@ -29,6 +29,9 @@ def _places():
                 out.append((name, prof))
             for prof in (local / base).glob("*/Code Cache"):
                 out.append((name, prof))
+    if system.MAC:
+        lib = Path.home() / "Library"
+        out += [("Chrome cache", lib / "Caches/Google/Chrome"), ("Edge cache", lib / "Caches/Microsoft Edge"), ("Brave cache", lib / "Caches/BraveSoftware"), ("Crash reports", lib / "Logs/DiagnosticReports")]
     return [(n, p) for n, p in out if p.is_dir() and not p.is_symlink()]
 
 
@@ -212,6 +215,11 @@ def network(with_speed=True):
             weak = re.search(r"open|wep", auth[1], re.I)
             score -= 25 if weak else 0
             notes.append({"bad": bool(weak), "text": f"Wi-Fi protection: {auth[1].strip()}." + (" Others can read along. Avoid passwords and banking here." if weak else "")})
+    if system.MAC:
+        fw = system.mac.firewall()
+        if fw is not None:
+            score -= 0 if fw else 15
+            notes.append({"bad": not fw, "text": "The firewall of the Mac is on." if fw else "The firewall of the Mac is off. Turn it on in System Settings, Network, Firewall."})
     delay = _ping()
     if delay is None:
         notes.append({"bad": True, "text": "The internet does not answer."})

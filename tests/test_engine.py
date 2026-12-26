@@ -178,6 +178,8 @@ def test_no_title_by_default():
 def pc(monkeypatch):
     done = []
     names = ("Google Chrome", "Word", "Calculator", "Notepad", "Spotify", "Uninstall Word")
+    for word in ("word", "notepad"):       # on the Mac these words stand for Microsoft Word and TextEdit
+        monkeypatch.setitem(system.ALIASES, word, word)
     monkeypatch.setattr(system, "apps", lambda: [{"name": n, "id": n} for n in names])
     for fn in ("open_app", "open_url", "media", "power", "close_window", "window_action", "start_uri"):
         monkeypatch.setattr(system, fn, lambda *a, fn=fn, **k: done.append((fn, *a)) or "ok")

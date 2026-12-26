@@ -77,13 +77,15 @@ def test_titan_hides_the_other_bodies():
     assert ":is([data-look=command],[data-look=titan],[data-look=simple],[data-look=gyro],[data-look=warp],[data-look=radar],[data-look=mandala]) :is(#gl,#hud)" in css and json
 
 
-def test_the_face_look_became_the_gyro(tmp_path):
+def test_titan_is_the_main_screen(tmp_path):
     from aethron.commands import LOOKS, SAID
     from aethron.config import Settings
     old = tmp_path / "settings.json"
     old.write_text(json.dumps({"version": 6, "look": "face", "theme": "gold", "user_name": "Ali"}), "utf-8")
     s = Settings(old)
-    assert (s["look"], s["theme"], s["user_name"]) == ("gyro", "gold", "Ali")
+    assert (s["look"], s["theme"], s["user_name"]) == ("titan", "arc", "Ali")
+    old.write_text(json.dumps({"version": 7, "look": "gyro", "theme": "gold"}), "utf-8")
+    assert Settings(old)["look"] == "gyro"                              # chosen afterwards: it stays
     assert "face" not in LOOKS and SAID["face"] in LOOKS and set(SAID.values()) <= set(LOOKS)
     ui = (Path(B.__file__).parent / "ui/screens.js").read_text("utf-8")
     names = ui.split("const LOOKS = {", 1)[1].split("};", 1)[0]

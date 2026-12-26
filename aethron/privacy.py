@@ -180,9 +180,11 @@ def sweep(days):
 def disk_encrypted():
     """True, False, or None when Windows does not say."""
     from . import system
-    if not system.WIN:
+    if not system.WIN and not system.MAC:
         return None
     try:
+        if system.MAC:
+            return system.mac.disk_encrypted()
         v = system.powershell("(New-Object -ComObject Shell.Application).NameSpace($env:SystemDrive).Self.ExtendedProperty('System.Volume.BitLockerProtection')", 15).strip()
         return {"1": True, "3": True, "5": True, "2": False, "0": False}.get(v)
     except Exception:

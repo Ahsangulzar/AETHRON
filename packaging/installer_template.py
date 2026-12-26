@@ -1,4 +1,4 @@
-"""AETHRON installer. Double-click this file, or run:  python AETHRON_INSTALL.py
+"""AETHRON installer for Windows, macOS and Linux. Double-click this file, or run:  python AETHRON_INSTALL.py   (on a Mac: python3)
 
 It needs nothing except Python (any version from 3.9). It copies AETHRON to your user folder, installs its
 components in an environment of its own, puts an icon on the desktop and starts it. Run it again to update."""
@@ -17,14 +17,15 @@ import zipfile
 from pathlib import Path
 
 VERSION = "@@VERSION@@"
-WIN = sys.platform == "win32"
+WIN, MAC = sys.platform == "win32", sys.platform == "darwin"
 HOME = Path(os.environ.get("AETHRON_INSTALL_DIR") or (Path(os.environ["LOCALAPPDATA"]) / "Programs" / "AETHRON" if WIN and "LOCALAPPDATA" in os.environ
-            else Path.home() / ".local" / "share" / "AETHRON-app"))
+            else Path.home() / "Library" / "AETHRON-app" if MAC else Path.home() / ".local" / "share" / "AETHRON-app"))
 APP, ENV, TOOLS = HOME / "app", HOME / "env", HOME / "tools"
 QUIET = {"creationflags": 0x08000000} if WIN else {}
 BIN = ENV / ("Scripts" if WIN else "bin")
 PY = BIN / ("python.exe" if WIN else "python")
 LOG = HOME / "install.log"
+BUNDLE = Path(os.environ.get("AETHRON_BUNDLE_DIR") or Path.home() / "Applications") / "AETHRON.app"
 
 
 def run(cmd, say, env=None):
@@ -95,7 +96,39 @@ def unpack(say):
     zipfile.ZipFile(io.BytesIO(base64.b64decode(DATA))).extractall(APP)
 
 
+def bundle(say):
+    """A program for the Applications folder of the Mac. It is made here, so macOS does not ask where it came from."""
+    import plistlib
+    shutil.rmtree(BUNDLE, ignore_errors=True)
+    for d in ("MacOS", "Resources"):
+        (BUNDLE / "Contents" / d).mkdir(parents=True)
+    why = "AETHRON listens when you call it and talk to it."
+    (BUNDLE / "Contents" / "Info.plist").write_bytes(plistlib.dumps({
+        "CFBundleName": "AETHRON", "CFBundleDisplayName": "AETHRON", "CFBundleIdentifier": "io.github.aethron", "CFBundleExecutable": "AETHRON", "CFBundleIconFile": "AETHRON", "CFBundlePackageType": "APPL",
+        "CFBundleShortVersionString": VERSION, "CFBundleVersion": VERSION, "LSUIElement": True, "LSMinimumSystemVersion": "12.0", "LSArchitecturePriority": ["arm64", "x86_64"], "LSRequiresNativeExecution": True, "NSHighResolutionCapable": True,
+        "NSMicrophoneUsageDescription": why, "NSSpeechRecognitionUsageDescription": why, "NSAppleEventsUsageDescription": "AETHRON opens and closes programs and changes settings when you ask for it.",
+        "NSCameraUsageDescription": "Used only when you switch on the camera of the guard."}))
+    exe = BUNDLE / "Contents" / "MacOS" / "AETHRON"
+    q = lambda p: "'" + str(p).replace("'", "'\\''") + "'"
+    exe.write_text(f"#!/bin/bash\ncd {q(APP)}\n{q(PY)} {q(APP / 'AETHRON.pyw')} \"$@\"\n", "utf-8")
+    exe.chmod(0o755)
+    try:
+        icons = HOME / "AETHRON.iconset"
+        shutil.rmtree(icons, ignore_errors=True)
+        icons.mkdir()
+        for n in (16, 32, 128, 256):
+            for k in (1, 2):
+                subprocess.run(["sips", "-z", str(n * k), str(n * k), str(APP / "aethron" / "ui" / "icon.png"), "--out", str(icons / f"icon_{n}x{n}{'@2x' if k == 2 else ''}.png")], check=True, capture_output=True)
+        subprocess.run(["iconutil", "-c", "icns", str(icons), "-o", str(BUNDLE / "Contents" / "Resources" / "AETHRON.icns")], check=True, capture_output=True)
+        shutil.rmtree(icons, ignore_errors=True)
+    except (OSError, subprocess.SubprocessError):
+        say(None, "The icon could not be made. Everything else works.")
+    subprocess.run(["codesign", "--force", "-s", "-", str(BUNDLE)], capture_output=True)
+
+
 def shortcuts(say):
+    if MAC:
+        return bundle(say)
     if not WIN:
         return
     q = lambda p: "'" + str(p).replace("'", "''") + "'"
@@ -109,11 +142,14 @@ def check(say):
 
 
 def launch():
+    if MAC and BUNDLE.exists():
+        subprocess.Popen(["open", "-a", str(BUNDLE)])
+        return
     exe = BIN / ("pythonw.exe" if WIN else "python")
     subprocess.Popen([str(exe), str(APP / "AETHRON.pyw")], cwd=str(APP), close_fds=True, **({"creationflags": 0x00000008} if WIN else {"start_new_session": True}))
 
 
-STEPS = [("Copying AETHRON", unpack, 6), ("Preparing its own Python", make_env, 14), ("Installing components, 2 to 6 minutes", components, 70), ("Checking everything", check, 6), ("Creating the desktop icon", shortcuts, 4)]
+STEPS = [("Copying AETHRON", unpack, 6), ("Preparing its own Python", make_env, 14), ("Installing components, 2 to 6 minutes", components, 70), ("Checking everything", check, 6), ("Creating the icon", shortcuts, 4)]
 
 
 def install(report):

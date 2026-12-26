@@ -102,7 +102,7 @@ class Scheduler:
     def _rest(self):
         """After a long time at the computer without a pause."""
         want = settings["break_minutes"]
-        if not want or not system.WIN:
+        if not want or not (system.WIN or system.MAC):
             return
         from .guard import last_input
         now, t = time.time(), last_input()

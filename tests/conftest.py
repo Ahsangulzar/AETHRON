@@ -12,6 +12,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import pytest  # noqa: E402
 
+if sys.platform == "darwin":        # as app.py does; otherwise the Mac wakes a program in the background late
+    from aethron import mac  # noqa: E402
+    mac.awake()
+
 PORT = 9917
 SLOW = 6 if os.environ.get("CI") else 1      # shared computers of GitHub stall for seconds now and then
 

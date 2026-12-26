@@ -151,6 +151,8 @@ class Tabs:
 
     def close(self, name):
         """Closes one tab. Returns '' when no tab has this name. Never closes a tab it has not seen in front."""
+        if system.MAC:
+            return system.mac.close_tab(name) if len(name.strip()) > 1 else ""
         want = clean(name).lower().strip()
         want = next((it["title"] for it in self.items.values() if it["title"] and key_of(it["what"]) == key_of(name)), want).lower()
         if not want or not self.focus(want):

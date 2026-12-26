@@ -373,14 +373,14 @@ def _press_risk(a):
 @tool("operate_computer", "input", "The right tool for work inside programs or several steps on this computer: open a program and do something in it, fill in a window, change something in an application. It looks at the screen, works step by step with mouse and keyboard, and checks the result.",
       {"goal": s("The complete goal in one go, with every text, name and file that is needed")}, risk=1, title="Work on the computer")
 def _operate(goal, who="Sentinel", cancel=None, **_):
-    if not operate.WIN:
-        return "FAILED: this works on Windows only."
+    if not operate.SEES:
+        return "FAILED: this works on Windows and Mac only."
     from .director import _here
     tid = getattr(_here, "task", None)
     return operate.work(goal, who, (lambda t, d="": tasks.step(tid, t, d)) if tid else (lambda t, d="": None), cancel)
 
 
-@tool("system_setting", "system", "Change a setting of Windows directly: wifi on/off, bluetooth on/off, dark mode on/off, wallpaper (a picture file), brightness, volume; or open a settings page (page: display, sound, updates, apps, storage, startup, printers, privacy ...).",
+@tool("system_setting", "system", "Change a setting of the computer directly: wifi on/off, bluetooth on/off, dark mode on/off, wallpaper (a picture file), brightness, volume; or open a settings page (page: display, sound, updates, apps, storage, startup, printers, privacy ...).",
       {"name": s("Setting"), "value": s("on, off, a number, a file or the page name")}, risk=2, required=["name"], title="Change a setting")
 def _setting(name, value="", **_):
     return operate.setting(name, value)
@@ -416,7 +416,7 @@ def _type_el(number, text, enter=False, who="", **_):
     it = hands.item(number)
     hands.click(who, it["x"], it["y"] if it["h"] < 200 else it["top"] + 60, it["name"] or it["kind"])
     hands.type(who, text, it["name"])
-    if operate.WIN and 0 < len(text) <= 250 and "\n" not in text:              # keys can get lost: look, and paste when they did
+    if operate.SEES and 0 < len(text) <= 250 and "\n" not in text:              # keys can get lost: look, and paste when they did
         time.sleep(0.25)
         now = hands.holds(it["x"], it["y"])
         if now is not None and now == (it.get("value") or "") and not it.get("state"):

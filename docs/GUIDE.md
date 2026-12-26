@@ -145,9 +145,7 @@ Write **rules** that hold for every task ("prices always in rupees") and teach *
 
 ## Looks
 
-Press **Looks**, or say "gyro look", "titan look", "make it red". On a slow computer choose a lower picture quality in Settings.
-
-![The 18 looks](looks.jpg)
+AETHRON starts with Titan. Press **Looks** for others, or say "gyro look", "titan look", "make it red". On a slow computer choose a lower picture quality in Settings.
 
 ## Security and patient data
 
@@ -165,6 +163,8 @@ No app makes you HIPAA compliant by itself. Contracts, risk analysis and trainin
 | What you see | What helps |
 |---|---|
 | Windows blocks the installer | More info, Run anyway. Or use the source code |
+| Mac: mouse, keyboard or screen do nothing | System Settings, Privacy & Security: allow AETHRON under Accessibility and Screen Recording, then start it again |
+| Phone app: it does not hear you | Allow the microphone for the page. On the iPhone a Gemini key is needed for hearing |
 | It does not hear "Hey Aethron" | Voice, **Teach it your voice**, four or five times |
 | It hears nothing at all | Windows Settings, Privacy, Microphone: allow desktop apps. Then Voice, Test my voice |
 | "Add a free key" | Keys: Google Gemini first, then Groq |

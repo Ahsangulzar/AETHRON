@@ -11,16 +11,22 @@ from .bus import publish, subscribe
 from .config import WORKSPACE, log, settings
 
 GRACE = 12
+_seen = {"t": 0.0}
 
 
 def last_input():
     """When the mouse or keyboard was last touched, in Windows' own milliseconds."""
+    if system.MAC:
+        t = time.time() - system.mac.idle()          # counted back, so it moves by a hair without a touch
+        if abs(t - _seen["t"]) > 0.8:
+            _seen["t"] = t
+        return _seen["t"]
     import ctypes
 
     class Info(ctypes.Structure):
         _fields_ = [("cb", ctypes.c_uint), ("t", ctypes.c_uint)]
-    if not system.WIN:
-        raise ValueError("The guard works on Windows only.")
+    if not system.WIN and not system.MAC:
+        raise ValueError("The guard works on Windows and Mac only.")
     i = Info()
     i.cb = ctypes.sizeof(i)
     ctypes.windll.user32.GetLastInputInfo(ctypes.byref(i))

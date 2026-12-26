@@ -54,10 +54,11 @@ def live(monkeypatch):
 
 def say(secs, level=0.2, real=True):
     rng = np.random.default_rng(0)
-    for _ in range(int(secs / 0.032)):
+    start = time.time()
+    for i in range(int(secs / 0.032)):
         voice.feed((rng.normal(0, level if level else 0.0006, 512) * 32767).clip(-32768, 32767).astype(np.int16))
-        if real:
-            time.sleep(0.03)
+        if real:                                  # by the clock, like a microphone; a Mac sleeps longer than it is told
+            time.sleep(max(0.001, start + (i + 1) * 0.031 - time.time()))
 
 
 def until(fn, secs=8):
@@ -89,11 +90,11 @@ def test_a_question_gets_a_spoken_answer(live):
 
 
 def test_conversation_ends_after_a_pause(live):
-    settings.update({"talk_pause": 1})
+    settings.update({"talk_pause": 2})
     voice.listen()
     talk()
     assert until(lambda: live.last_said and not live.speaking)
-    say(2.2, 0)
+    say(3.2, 0)
     assert not live.active
 
 

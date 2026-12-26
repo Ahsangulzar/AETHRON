@@ -785,7 +785,7 @@ class Voice:
         pool = [v for v in self.catalogue if v["id"] not in self.bad_voices] or self.catalogue
         return voices.find(pool, loc, base["gender"])["id"]
 
-    TTS = {"edge": "Microsoft online voices", "eleven": "ElevenLabs", "deepgram": "Deepgram", "groq": "Groq Orpheus", "google": "Google voice", "windows": "Windows voice"}
+    TTS = {"edge": "Microsoft online voices", "eleven": "ElevenLabs", "deepgram": "Deepgram", "groq": "Groq Orpheus", "google": "Google voice", "windows": "Mac voice" if sys.platform == "darwin" else "Windows voice"}
 
     def tts_order(self):
         """The chosen engine first, then every other one that can work without asking for anything."""
@@ -793,7 +793,7 @@ class Voice:
         if health():
             return ["windows"]
         want = settings["tts_engine"]
-        auto = ["edge"] + (["eleven"] if vault.get("elevenlabs") else []) + (["deepgram"] if vault.get("deepgram") else []) + ["google"] + (["windows"] if sys.platform == "win32" else [])
+        auto = ["edge"] + (["eleven"] if vault.get("elevenlabs") else []) + (["deepgram"] if vault.get("deepgram") else []) + ["google"] + (["windows"] if sys.platform in ("win32", "darwin") else [])
         order = ([want] if want in self.TTS else []) + [e for e in auto if e != want]
         now = time.time()
         return sorted(order, key=lambda e: self.tts_rest.get(e, 0) > now)       # engines that just failed go last
@@ -999,8 +999,8 @@ class Voice:
         return Voice._mp3(r.content)
 
     def _tts_windows(self, text, chosen, rate):
-        if sys.platform != "win32":
-            raise NotForThisText("Windows only")
+        if sys.platform not in ("win32", "darwin"):
+            raise NotForThisText("Windows and Mac only")
         if language_of(text) == "ur":
             raise NotForThisText("no Urdu voice in Windows")
         return self._sapi(text, rate)
@@ -1018,7 +1018,11 @@ class Voice:
                   f"$s.Rate={max(-10, min(10, round(rate / 10)))}; $s.SetOutputToWaveFile('{path}'); "
                   "[Console]::InputEncoding=[Text.Encoding]::UTF8; $s.Speak([Console]::In.ReadToEnd()); $s.Dispose()")
         try:
-            subprocess.run(["powershell", "-NoProfile", "-Command", script], input=text, text=True, encoding="utf-8",
+            if sys.platform == "darwin":
+                from . import mac
+                mac.say(text, path, rate)
+            else:
+                subprocess.run(["powershell", "-NoProfile", "-Command", script], input=text, text=True, encoding="utf-8",
                            timeout=40, check=True, capture_output=True, creationflags=0x08000000)
             with wave.open(path) as w:
                 data, sr = np.frombuffer(w.readframes(w.getnframes()), np.int16), w.getframerate()

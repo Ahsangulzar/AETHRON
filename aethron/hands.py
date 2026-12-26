@@ -14,7 +14,7 @@ from .bus import publish, subscribe
 from .config import log, settings
 from .stopper import check, pause, scope, stopper
 
-WIN = sys.platform == "win32"
+WIN, MAC = system.WIN, system.MAC
 
 
 class Hands:
@@ -62,6 +62,12 @@ class Hands:
 
     # ---- stepping aside -----------------------------------------------------------------
     def step_aside(self):
+        if MAC and not self.aside and len(system.monitors()) < 2:
+            from . import api
+            if api.window.get("minimize"):
+                api.window["minimize"]()
+                self.aside = True
+                time.sleep(.4)
         if WIN and not self.aside:
             rows = system.monitors()
             for w in system.windows():
@@ -161,12 +167,11 @@ class Hands:
 
     def type(self, who, text, where=""):
         self.begin(who, f"Typing{' into ' + where if where else ''}: {text[:80]}")
-        from pynput import keyboard
+        keyboard = system._keyboard()
         k = keyboard.Controller()
         if len(text) > 700:                       # long texts are pasted, or it would take minutes
             system.clipboard(text)
-            with k.pressed(keyboard.Key.ctrl):
-                k.tap("v")
+            system.press_keys("ctrl+v")
             time.sleep(0.4)
             return
         gap = min(0.03, 12 / max(1, len(text))) if settings["show_mouse"] else 0.002
@@ -199,14 +204,20 @@ class Hands:
 
     def look(self, limit=70):
         """The buttons, fields and links of the window in front, with numbers, read from Windows itself."""
-        if not WIN:
+        if not WIN and not MAC:
             return self._no_window()
         self.step_aside()
         try:
-            if self.plain:
+            if MAC:
+                title, self.items, texts = system.mac.look(limit)
+            elif self.plain:
                 raise RuntimeError
-            title, texts = self._read_window(limit)
+            else:
+                title, texts = self._read_window(limit)
         except Exception as e:                       # the reading service of Windows is not there: ask the window directly
+            if MAC:
+                self.items = []
+                return f"{e if isinstance(e, ValueError) else self._no_window()}"
             if type(e).__name__ not in ("RuntimeError", "COMError"):
                 self.plain = True
             log(f"Windows did not describe the window ({type(e).__name__}). Using the simple way.", level="warn")
@@ -313,7 +324,7 @@ class Hands:
             return None
 
     def _no_window(self):
-        return "The buttons of windows can be read on Windows only. Use click_on_screen with a description of what to click."
+        return "The buttons of windows can be read on Windows and Mac only. Use click_on_screen with a description of what to click."
 
     def item(self, number):
         if not 1 <= int(number) <= len(self.items):
@@ -347,7 +358,7 @@ class Hands:
         if not isinstance(got, dict) or not got.get("point"):
             raise ValueError(f"I cannot see that. Visible: {str((got or {}).get('label', 'nothing similar') if isinstance(got, dict) else 'unclear')[:160]}")
         y, x = got["point"][:2]
-        return m["left"] + int(float(x) / 1000 * w), m["top"] + int(float(y) / 1000 * h), str(got.get("label", what))[:60]
+        return m["left"] + int(float(x) / 1000 * m["width"]), m["top"] + int(float(y) / 1000 * m["height"]), str(got.get("label", what))[:60]
 
     # ---- opening things in front of the user -----------------------------------------------------
     def watch_open(self, label, before):

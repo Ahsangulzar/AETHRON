@@ -45,6 +45,7 @@ def desk(monkeypatch):
     monkeypatch.setattr(system, "front_window", lambda: d.windows()[0])
     monkeypatch.setattr(system, "bring_front", lambda h: setattr(d, "top", h))
     monkeypatch.setattr(system, "press_keys", d.press)
+    monkeypatch.setattr(system, "MAC", False)          # a Mac closes tabs in its own way, see test_mac.py
     monkeypatch.setattr(tabs, "_select", d.select)
     tabs.items.clear()
     yield d

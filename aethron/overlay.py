@@ -124,7 +124,7 @@ class Overlay:
         if m.get("click"):
             self.pulse = 1.0
         if "ring" in m:
-            self.on = m["ring"]
+            self.on = m["ring"] and sys.platform != "darwin"      # a Mac window cannot let clicks through, so the ring would catch them
             self.ring.deiconify() if self.on else self.ring.withdraw()
         if m.get("ask"):
             self.ask = m["ask"]

@@ -139,13 +139,13 @@ def test_damaged_files_do_not_stop_the_start(tmp_path, name, data):
 def test_update_from_the_last_version(tmp_path):
     (tmp_path / "settings.json").write_text(json.dumps({"version": 3, "user_name": "Ali", "fullscreen": True, "boot_seconds": 5, "look": "galaxy", "theme": "violet"}))
     r = start(tmp_path, "from aethron.config import settings as s; print(s['user_name'], s['fullscreen'], s['boot_seconds'], s['look'], s['version'])")
-    assert r.stdout.split() == ["Ali", "False", "9", "command", "6"]
+    assert r.stdout.split() == ["Ali", "False", "9", "titan", "7"]
 
 
 def test_a_look_chosen_after_the_update_is_kept(tmp_path):
     (tmp_path / "settings.json").write_text(json.dumps({"version": 5, "look": "galaxy", "theme": "violet"}))
     r = start(tmp_path, "from aethron.config import settings as s; print(s['look'], s['theme'], s['version'])")
-    assert r.stdout.split() == ["galaxy", "violet", "6"]
+    assert r.stdout.split() == ["galaxy", "violet", "7"]
 
 
 def test_secrets_are_hidden():
@@ -189,3 +189,15 @@ def test_a_missing_entry_is_answered_at_once():
     from aethron.server import _answer
     with pytest.raises(ValueError, match="no longer exists"):
         _answer(lambda: next(iter(())), {})
+
+
+def test_phone_app_is_complete():
+    app = ROOT / "docs" / "app"
+    page = (app / "index.html").read_text("utf-8")
+    named = re.findall(r'(?:src|href)="([\w.-]+\.\w+)"', page) + re.findall(r'"(icon-[\w.-]+)"', (app / "manifest.webmanifest").read_text("utf-8"))
+    assert len(named) > 6 and all((app / n).is_file() for n in named)
+    assert "default-src 'self'" in page and "unsafe-eval" not in page
+    code = "".join(f.read_text("utf-8") for f in app.glob("*.js"))
+    assert not re.search(r"\binnerHTML\b|\binsertAdjacentHTML\b|\beval\(|document\.write", code)
+    for name in re.findall(r'"([\w.-]+\.(?:js|css|html|woff2|png|webmanifest))"', (app / "sw.js").read_text("utf-8")):
+        assert (app / name).is_file(), name

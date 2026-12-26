@@ -45,6 +45,8 @@ def has_webview2():
 
 
 def tray(show, quit_):
+    if sys.platform == "darwin":            # the menu bar and the window both want the main thread of macOS: the Dock icon does this job
+        return None
     try:
         import pystray
         from PIL import Image
@@ -71,6 +73,11 @@ class Hotkey:
         if not settings["hotkey"]:
             return
         try:
+            if sys.platform == "darwin":
+                from PyObjCTools import AppHelper
+                from . import mac
+                AppHelper.callAfter(mac.hotkeys, {"a": self.fn, "x": self.stop})
+                return
             from pynput import keyboard
             self.listener = keyboard.GlobalHotKeys({settings["hotkey"]: self.fn, "<ctrl>+<alt>+x": lambda: threading.Thread(target=self.stop, daemon=True).start()})
             self.listener.start()
@@ -85,6 +92,8 @@ def browser_window(url):
     for base in (os.environ.get("ProgramFiles(x86)"), os.environ.get("ProgramFiles"), os.environ.get("LOCALAPPDATA")):
         if base:
             places += [str(Path(base) / "Microsoft/Edge/Application/msedge.exe"), str(Path(base) / "Google/Chrome/Application/chrome.exe")]
+    for name in ("Google Chrome", "Microsoft Edge", "Brave Browser"):
+        places.append(f"/Applications/{name}.app/Contents/MacOS/{name}")
     exe = next((p for p in places if p and Path(p).exists()), None)
     if not exe:
         import webbrowser
@@ -112,6 +121,16 @@ def main():
             ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("AETHRON.Desktop")
         except (OSError, AttributeError):
             pass
+    if sys.platform == "darwin":          # name and picture in the Dock, instead of those of Python
+        try:
+            from . import mac
+            mac.awake()
+            from AppKit import NSApplication, NSImage
+            from Foundation import NSBundle
+            NSBundle.mainBundle().infoDictionary()["CFBundleName"] = "AETHRON"
+            NSApplication.sharedApplication().setApplicationIconImage_(NSImage.alloc().initWithContentsOfFile_(str(ICON)))
+        except Exception as e:
+            log(f"The Dock icon stays as it is: {type(e).__name__}", level="warn")
     from . import api
     from .boot import boot, monitor
     from .call import call
