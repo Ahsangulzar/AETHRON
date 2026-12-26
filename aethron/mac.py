@@ -11,6 +11,8 @@ import time
 import types
 from pathlib import Path
 
+import psutil
+
 ALLOW = "macOS has not allowed this yet. Open System Settings, Privacy & Security, Accessibility, switch on AETHRON (or Python or Terminal), and start AETHRON again."
 LAUNCH = Path.home() / "Library/LaunchAgents/io.github.aethron.plist"
 
@@ -53,8 +55,13 @@ def apps():
 
 
 def running():
-    from AppKit import NSWorkspace
-    return [a for a in NSWorkspace.sharedWorkspace().runningApplications() if a.activationPolicy() == 0]
+    """macOS renews its own list only while a window of ours is open, so the processes are asked as well."""
+    from AppKit import NSRunningApplication, NSWorkspace
+    found = {a.processIdentifier(): a for a in NSWorkspace.sharedWorkspace().runningApplications()}
+    for p in psutil.process_iter(["exe"]):
+        if p.pid not in found and ".app/Contents/MacOS/" in (p.info["exe"] or ""):
+            found[p.pid] = NSRunningApplication.runningApplicationWithProcessIdentifier_(p.pid)
+    return [a for pid, a in found.items() if a and a.activationPolicy() == 0 and psutil.pid_exists(pid)]
 
 
 def _app(name):
@@ -75,7 +82,7 @@ def quit_app(name):
     label = a.localizedName()
     a.terminate()
     for _ in range(20):
-        if a.isTerminated():
+        if a.isTerminated() or not psutil.pid_exists(a.processIdentifier()):
             return f"Closed {label}."
         time.sleep(.2)
     return f"{label} is still running. It may be waiting for you to save something."
