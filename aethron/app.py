@@ -123,6 +123,8 @@ def main():
             pass
     if sys.platform == "darwin":          # name and picture in the Dock, instead of those of Python
         try:
+            from . import mac
+            mac.awake()
             from AppKit import NSApplication, NSImage
             from Foundation import NSBundle
             NSBundle.mainBundle().infoDictionary()["CFBundleName"] = "AETHRON"

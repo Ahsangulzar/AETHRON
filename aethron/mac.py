@@ -15,6 +15,18 @@ ALLOW = "macOS has not allowed this yet. Open System Settings, Privacy & Securit
 LAUNCH = Path.home() / "Library/LaunchAgents/io.github.aethron.plist"
 
 
+_busy = None
+
+
+def awake():
+    """macOS slows down programs whose window is hidden (App Nap, late timers). Listening and agents must go on.
+    The screen and the Mac may still go to sleep."""
+    global _busy
+    if _busy is None:
+        from Foundation import NSProcessInfo
+        _busy = NSProcessInfo.processInfo().beginActivityWithOptions_reason_(0xFF00000000 | (0x00FFFFFF & ~(1 << 20)), "Listening and agents at work")
+
+
 def osa(script, *args, timeout=20):
     """Runs AppleScript. Words of the user travel as arguments, never inside the script."""
     r = subprocess.run(["osascript", "-e", script, *map(str, args)], capture_output=True, text=True, timeout=timeout)
