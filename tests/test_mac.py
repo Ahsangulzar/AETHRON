@@ -101,3 +101,12 @@ def test_speech_without_internet():
 @real
 def test_disk_and_firewall_answer():
     assert system.mac.disk_encrypted() in (True, False, None) and system.mac.firewall() in (True, False, None)
+
+
+@real
+def test_the_mac_does_not_slow_it_down(mac):
+    mac.awake()
+    t = time.time()
+    for _ in range(40):
+        time.sleep(0.03)
+    assert time.time() - t < 3
