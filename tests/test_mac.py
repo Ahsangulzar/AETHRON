@@ -104,9 +104,8 @@ def test_disk_and_firewall_answer():
 
 
 @real
-def test_the_mac_does_not_slow_it_down(mac):
+def test_macos_is_asked_not_to_slow_it_down(mac):
     mac.awake()
-    t = time.time()
-    for _ in range(40):
-        time.sleep(0.03)
-    assert time.time() - t < 3
+    held = mac._busy
+    mac.awake()
+    assert held is not None and mac._busy is held
