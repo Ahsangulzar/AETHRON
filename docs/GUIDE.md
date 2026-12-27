@@ -14,11 +14,12 @@
 12. [Files](#files)
 13. [Screen sharing](#screen-sharing)
 14. [Phone](#phone)
-15. [Toolbox](#toolbox)
-16. [Training](#training)
-17. [Looks](#looks)
-18. [Security and patient data](#security-and-patient-data)
-19. [When something does not work](#when-something-does-not-work)
+15. [Claude and ChatGPT](#claude-and-chatgpt)
+16. [Toolbox](#toolbox)
+17. [Training](#training)
+18. [Looks](#looks)
+19. [Security and patient data](#security-and-patient-data)
+20. [When something does not work](#when-something-does-not-work)
 
 ## Talking to it
 
@@ -132,6 +133,26 @@ Press the screen button in the command bar, or say "share my screen". In a live 
 | **Phone page** | Same Wi-Fi only. Scan the code with the camera |
 | **WhatsApp** | With an agent key from WhatsApp, Settings, Agents, where your account has it |
 | **Telegram** | With a bot from BotFather. Some networks block it |
+
+## Claude and ChatGPT
+
+![Connections](connections.jpg)
+
+Open **More, Connections**.
+
+**On this computer.** Press Connect Claude Desktop or Connect the ChatGPT app. AETHRON writes itself into the settings of that app and keeps a copy of the old file. Close the app completely, also next to the clock, and open it again. For Claude Code, copy the command into a terminal.
+
+**On the web and the phone.**
+
+1. Press **Get the address**. The first time, AETHRON fetches a small free program from Cloudflare.
+2. Claude: Customize, Connectors, +, Add custom connector, paste the address. ChatGPT: chatgpt.com/plugins, +, Add custom MCP server, paste the address, choose OAuth. The menus of both change now and then.
+3. Press Connect there. The page shows a number. AETHRON shows the same one: press **Allow**.
+
+The address changes when AETHRON or the computer was closed. Then press the button again and add the new one. With a domain you can use a permanent address: point a Cloudflare tunnel of your own to `http://127.0.0.1:48556` and enter it under "I have an address of my own".
+
+**What to say.** "Ask AETHRON to find 20 bakeries in Lahore with phone numbers", "let AETHRON design a post for our Friday offer", "save this table in AETHRON as Excel". Longer work goes on in the background; ask for the result.
+
+**What you need.** AETHRON has to be open. The agents need an AI key as always; sheets, texts and designs that Claude or ChatGPT write themselves work without one.
 
 ## Toolbox
 
