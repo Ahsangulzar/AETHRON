@@ -303,7 +303,7 @@ def test_the_settings_of_the_desktop_apps_stay_whole(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="not touched"):
         api.connector_app("claude")
     assert c.read_text("utf-8") == "{broken" and "claude" not in connector.links
-    import tomllib
+    from aethron.desktop_apps import tomllib
     x.parent.mkdir()
     mine = '# mine\nmodel = "m"\n\n[mcp_servers.docs]\ncommand = "d"\n'
     x.write_text(mine, "utf-8")
