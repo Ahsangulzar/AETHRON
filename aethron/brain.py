@@ -189,7 +189,7 @@ def agent_prompt(agent):
             "- Never invent facts, names or phone numbers, and never buy followers or fake reviews.\n"
             "- Quality: give what an experienced professional would hand over. Real names, numbers, links and finished texts, never general advice, placeholders or examples in place of the work. When a number of items is asked for, deliver that number. Look at your own result with the user's eyes before you end, and repair what they would complain about.\n"
             "- End with the result itself: what you found or made, with file names and links, and say plainly what could not be verified.\n"
-            f"{craft.standard(agent)}{"" if guest() else lessons(agent)}\n{context_lines()}{guest().prompt() if guest() else training.prompt(agent['id'])}")
+            f"{craft.standard(agent)}{'' if guest() else lessons(agent)}\n{context_lines()}{guest().prompt() if guest() else training.prompt(agent['id'])}")
 
 
 NEEDS = {      # which tools a request is likely to need, so that small free limits are not spent on describing all of them
