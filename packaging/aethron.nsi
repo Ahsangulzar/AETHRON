@@ -43,7 +43,7 @@ Section
   CreateShortcut "$SMPROGRAMS\AETHRON.lnk" "$INSTDIR\runtime\pythonw.exe" '"$INSTDIR\app\AETHRON.pyw"' "$INSTDIR\app\aethron\ui\icon.ico"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   WriteRegStr HKCU "${UN}" "DisplayName" "AETHRON"
-  WriteRegStr HKCU "${UN}" "DisplayVersion" "2.2.0"
+  WriteRegStr HKCU "${UN}" "DisplayVersion" "2.3.0"
   WriteRegStr HKCU "${UN}" "DisplayIcon" "$INSTDIR\app\aethron\ui\icon.ico"
   WriteRegStr HKCU "${UN}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 SectionEnd
