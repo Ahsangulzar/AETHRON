@@ -122,6 +122,8 @@ def test_timers(monkeypatch):
     told = []
     monkeypatch.setattr(B.brain, "announce", lambda t, **k: told.append(t))
     assert T.words(4800) == "1 hour 20 minutes"
+    for t in T.timers.all():                    # an earlier test may have left one
+        T.timers.cancel(t["id"])
     commands.run("set a timer for 10 minutes")
     assert 590 < T.timers.all()[0]["end"] - time.time() <= 600
     assert commands.run("cancel the timer") and not T.timers.all()

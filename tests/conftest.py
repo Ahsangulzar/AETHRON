@@ -16,6 +16,15 @@ if sys.platform == "darwin":        # as app.py does; otherwise the Mac wakes a 
     from aethron import mac  # noqa: E402
     mac.awake()
 
+from aethron import tunnel  # noqa: E402
+
+
+def _never(progress=None):
+    raise ValueError("Tests never open a tunnel to the internet.")
+
+
+tunnel.real_fetch, tunnel.fetch = tunnel.fetch, _never
+
 PORT = 9917
 SLOW = 6 if os.environ.get("CI") else 1      # shared computers of GitHub stall for seconds now and then
 

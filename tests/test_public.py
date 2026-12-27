@@ -20,7 +20,7 @@ from aethron.server import Server
 ROOT = Path(__file__).resolve().parent.parent
 opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 # actions that would really change this computer, or that need minutes and the internet
-LEAVE = {"guard_set", "computer_do", "app_window", "install_local_voice", "app_list", "browser_do", "doctor_run", "phone_page", "run_code", "write_code", "start_boot"}
+LEAVE = {"connector_web", "connector_app", "guard_set", "computer_do", "app_window", "install_local_voice", "app_list", "browser_do", "doctor_run", "phone_page", "run_code", "write_code", "start_boot"}
 ODD = [None, "", " ", "x" * 5000, -1, 10 ** 12, 1.5, True, [], {}, [None], {"a": 1}, "../../etc/passwd", "<img src=x onerror=alert(1)>", "\u202e\u0000 اردو 🙂", "'; DROP TABLE chat;--", "nan"]
 
 
