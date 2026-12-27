@@ -6,7 +6,7 @@ A personal AI assistant for Windows and Mac, with a voice, a team of 16 agents a
 
 Say "Hey Aethron, find 20 dentists in Lahore and put them in Excel", and an agent searches, checks and saves the sheet while you do something else. AETHRON talks English, Urdu and Roman Urdu, runs on free API keys, and asks before it does anything sensitive.
 
-[Install](#install) · [Phone app](#android-and-iphone) · [First ten minutes](#first-ten-minutes) · [What it can do](#what-it-can-do) · [Full guide](docs/GUIDE.md) · [Contribute](#contribute) · [Support the project](#support-the-project)
+[Install](#install) · [Phone app](#android-and-iphone) · [First ten minutes](#first-ten-minutes) · [What it can do](#what-it-can-do) · [Claude and ChatGPT](#claude-and-chatgpt) · [Full guide](docs/GUIDE.md) · [Contribute](#contribute) · [Support the project](#support-the-project)
 
 > AETHRON can control your computer. Read [SECURITY.md](SECURITY.md) first and keep the standard permission mode.
 
@@ -26,6 +26,7 @@ Say "Hey Aethron, find 20 dentists in Lahore and put them in Excel", and an agen
 | **Excel** | Finished workbooks with formulas, choice lists, totals and charts |
 | **Research and code** | Reads the web with sources, writes and runs Python |
 | **Phone** | Commands, files and approvals through Discord, or a page in your Wi-Fi. WhatsApp and Telegram too |
+| **Claude and ChatGPT** | Both can give work to your agents and use the results, over MCP. Off until you switch it on |
 | **Toolbox** | Work modes, timers, disk clean-up, network check, price watch, meeting notes, guard, smart home, Android, Git |
 | **Security** | PIN lock, record of every access, Health data protection, one Stop for everything |
 
@@ -105,6 +106,20 @@ It works without a computer: voice in many languages, 14 agents, photos and PDF 
 To stop everything at once: say **"stop"**, press **Esc** in the window, or **Ctrl+Alt+X** anywhere.
 
 The [full guide](docs/GUIDE.md) explains every screen: email, social media, phone, video, training, security and what to do when something does not work.
+
+## Claude and ChatGPT
+
+![The Connections screen](docs/connections.jpg)
+
+Connect them under **More, Connections**, then ask in their chat: "Ask AETHRON to find 20 bakeries in Lahore with phone numbers and save them in Excel."
+
+| App | How |
+|---|---|
+| Claude Desktop, ChatGPT desktop app | One press, then restart the app. Nothing goes through the internet to reach AETHRON |
+| Claude Code | Copy one command into the terminal |
+| claude.ai, chatgpt.com and their phone apps | Press **Get the address**, add it there as a custom connector, compare a number and press Allow in AETHRON |
+
+AETHRON has to be open on the computer. Claude allows custom connectors in every plan; what ChatGPT allows on its website depends on the plan, so the desktop app is the easier way. Connected apps can give work to your agents and open the results made for them. They cannot reach your files, email, screen, programs, memory or accounts. [How it is protected](SECURITY.md#connected-apps)
 
 ## AI services
 

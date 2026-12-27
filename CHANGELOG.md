@@ -1,6 +1,8 @@
 # Changes
 
-## Next
+## 2.3.0
+- **Claude and ChatGPT can work with AETHRON** (new screen, Connections). They give your agents research, customer lists, texts, reports, sheets, designs and videos, and open the results. Claude Desktop and the ChatGPT desktop app are connected with one press, Claude Code with one command, claude.ai and chatgpt.com through an address on the internet.
+- It is off until you switch it on. Every app has a key of its own that you can end. Your files, email, screen, mouse, programs, memory and accounts stay closed to connected apps, also with full access.
 - Fixed: with many agents in a team call, the ring covered the name of the agent who was speaking.
 - New pictures of the program and the phone app.
 
