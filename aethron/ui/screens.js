@@ -36,7 +36,7 @@ const rtl = t => /[\u0600-\u06ff]/.test(t || "") ? "rtl" : undefined;
 const time = ts => new Date(ts * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 const when = ts => { const d = new Date(ts * 1000), n = new Date(); return (d.toDateString() === n.toDateString() ? "" : d.toLocaleDateString([], { day: "numeric", month: "short" }) + ", ") + time(ts); };
 const size = n => n > 1e9 ? (n / 1e9).toFixed(1) + " GB" : n > 1e6 ? (n / 1e6).toFixed(0) + " MB" : (n / 1e3).toFixed(0) + " KB";
-const agent = id => S.agents.find(a => a.id === id) || { id, name: id === "aethron" ? "AETHRON" : "Former agent", role: "", color: "#7291b0" };
+const agent = id => S.agents.find(a => a.id === id) || { id, name: id === "aethron" ? "AETHRON" : /^(Claude|ChatGPT)/.test(id) ? id : "Former agent", role: "", color: "#7291b0" };
 const orb = a => h("div", { class: "orb", style: `--c:${a.color}`, "aria-hidden": "true" }, a.name.slice(0, 2));
 const field = (label, input, hint) => h("label", { class: "f" }, label, input, hint && h("small", {}, hint));
 const head = (title, text, ...right) => h("div", { class: "head" }, h("div", { class: "grow" }, h("h1", {}, title), text && h("p", {}, text)), right);
@@ -519,6 +519,47 @@ screen("phone", "Phone", ["phone", "settings"], () => {
       h("div", { class: "stack" }, pagePanel(p.remote || {}), p.ntfy && h("div", { class: "panel" }, toggle("ntfy, updates only", "The phone page replaces this. Switch it off when you no longer need it.", p.ntfy, async v => { S.phone = await api("phone_ntfy", { on: v }); refresh(); })),
         h("div", { class: "panel" }, h("h2", {}, "Send me"), [["missions", "Finished missions and tasks"], ["reminders", "Reminders"], ["approvals", "Approval requests"], ["health", "Low battery, full disk or memory"]].map(([k, t]) => toggle(t, "", n[k], v => save({ notify: { ...S.settings.notify, [k]: v } })))))));
 });
+/* ---- Claude and ChatGPT as guests ---- */
+const copyBtn = (text, label = "Copy") => btn(label, async () => { await navigator.clipboard.writeText(text); toast("Copied"); }, "btn small");
+const steps = (...l) => h("ol", { class: "md", style: "padding-left:1.3em;margin:0" }, l.map(x => h("li", {}, x)));
+function appPanel(c, id, title, app, site, after) {
+  const a = c.apps[id], link = c.links.find(l => l.id === id), on = a.set && link;
+  const set = async (x, msg) => { S.connector = await api("connector_app", { app: id, on: x }); toast(msg); refresh(); };
+  return h("div", { class: "panel stack" }, h("div", { class: "row" }, h("h2", { class: "grow", style: "margin:0" }, title), h("span", { class: "tag " + (on && link.last ? "ok" : on ? "warn" : "") }, on && link.last ? "Connected" : on ? `Restart ${app}` : a.found ? "Ready to connect" : "Not found")),
+    on ? h("p", {}, link.last ? `${app[0].toUpperCase() + app.slice(1)} can give work to your agents. Try: "Ask AETHRON to find 20 bakeries in Lahore with phone numbers."` : after) : h("p", {}, a.found ? `One press adds AETHRON to ${app} on this computer. Nothing goes through the internet to reach it.` : `Install ${app}, open it once, then come back here.`),
+    h("div", { class: "row" }, on ? btn("Disconnect", () => set(false, "Disconnected"), "quiet small danger") : btn(`Connect ${app}`, () => set(true, "Connected"), "primary"), !a.found && !on && btn(`Get ${app}`, () => api("computer_do", { what: "url", value: site }))));
+}
+function webPanel(c) {
+  const w = c.web, own = h("input", { value: w.own, placeholder: "https://aethron.example.com", "aria-label": "Your own address" }), busy = ["getting", "starting"].includes(w.state), min = Math.ceil(w.window / 60);
+  const set = async on => { S.connector = await api("connector_web", { on }); refresh(); };
+  return h("div", { class: "panel stack" }, h("div", { class: "row" }, h("h2", { class: "grow", style: "margin:0" }, "claude.ai and chatgpt.com"), h("span", { class: "tag " + (w.url ? "ok" : busy ? "warn" : w.state === "failed" ? "bad" : "") }, w.url ? "Address open" : busy ? "Working" : w.state === "failed" ? "Problem" : "Closed")),
+    h("p", {}, "For the websites and the phone apps. They need an address on the internet that leads to AETHRON."),
+    w.url ? [h("div", { class: "row" }, h("code", { class: "grow", style: "overflow-wrap:anywhere;user-select:all" }, w.url), copyBtn(w.url)), w.window ? h("p", { class: "hint" }, `A new app can ask for the next ${min} minute${min > 1 ? "s" : ""}. You compare a number and press Allow here.`) : h("div", { class: "row" }, h("p", { class: "hint grow" }, "New apps cannot ask now. Apps that are connected go on working."), btn("Let a new app ask", () => set(true), "btn small")),
+      h("b", { style: "font-weight:500" }, "Claude"), steps("Open claude.ai, Customize, Connectors.", "Press +, Add custom connector, paste the address, Add.", "Press Connect, then allow it here in AETHRON."),
+      h("b", { style: "font-weight:500" }, "ChatGPT"), steps("Open chatgpt.com/plugins and press +, Add custom MCP server. If it is missing, switch on Developer mode in Settings first.", "Paste the address, choose OAuth, create it.", "Connect, then allow it here in AETHRON."),
+      !w.own && h("p", { class: "hint" }, "This address is temporary. After AETHRON or the computer was closed, press the button again and add the new address. An address of your own stays the same."),
+      h("div", {}, btn("Close the address", () => set(false), "quiet small danger"))]
+      : busy ? h("p", { class: "hint" }, w.state === "getting" ? `Fetching Cloudflare's free tunnel program, ${w.pct}%` : "Opening the address. This takes up to a minute.")
+        : [w.state === "failed" && h("p", { class: "danger" }, w.error), h("div", {}, btn("Get the address", () => set(true), "primary")), !w.own && !w.ready && h("p", { class: "hint" }, `The first time, AETHRON downloads cloudflared from Cloudflare (about ${w.size} MB) and checks that it is the genuine file. It is free and needs no account.`)],
+    h("details", { open: !!w.own }, h("summary", { class: "dimtext", style: "cursor:pointer" }, "I have an address of my own"), h("form", { class: "row", style: "margin-top:8px", onsubmit: act(async () => { S.connector = await api("connector_address", { url: own.value }); toast("Saved"); refresh(); }) }, h("div", { class: "grow" }, own), h("button", { class: "btn" }, "Save")), h("p", { class: "hint", style: "margin-top:6px" }, `Point it, for example a Cloudflare tunnel of your own, to http://127.0.0.1:${c.port}.`)));
+}
+screen("connections", "Connections", ["connector", "settings"], () => {
+  const c = S.connector, cmd = c.links.find(l => l.id === "claude-code");
+  const line = (ok, t) => h("div", { class: "row", style: "align-items:flex-start;flex-wrap:nowrap" }, h("span", { style: `color:var(--${ok ? "good" : "bad"});width:1.2em;flex:none`, "aria-hidden": "true" }, ok ? "✓" : "✕"), h("span", {}, t));
+  return h("div", { class: "page" }, head("Connections", "Let Claude and ChatGPT give work to your agents and use the results."),
+    h("div", { class: "cols" }, h("div", { class: "stack" },
+      h("div", { class: "panel stack" }, toggle("Claude and ChatGPT may use AETHRON", c.health ? "Off while Health data protection is on, because results would go to these services." : "Off means nothing gets in. Apps you connected stay in the list for the next time.", c.on, async on => { S.connector = await api("connector_switch", { on }); refresh(); }), c.error && h("p", { class: "danger" }, c.error)),
+      appPanel(c, "claude", "Claude on this computer", "Claude Desktop", "https://claude.com/download", "Close Claude Desktop completely, also next to the clock, and open it again. AETHRON is then in its list of tools."),
+      appPanel(c, "chatgpt", "ChatGPT on this computer", "the ChatGPT app", "https://chatgpt.com/download", "Close the ChatGPT app and open it again. AETHRON is then in Settings, MCP servers."),
+      h("div", { class: "panel stack" }, h("div", { class: "row" }, h("h2", { class: "grow", style: "margin:0" }, "Claude Code"), cmd && h("span", { class: "tag " + (cmd.last ? "ok" : "warn") }, cmd.last ? "Connected" : "Waiting")), cmd ? [h("p", {}, "Run this once in a terminal:"), h("div", { class: "row" }, h("code", { class: "grow", style: "overflow-wrap:anywhere;user-select:all;font-size:.86em" }, c.command), copyBtn(c.command))] : h("p", {}, "For people who write software with Claude in a terminal."),
+        h("div", {}, cmd ? btn("Disconnect", async () => { S.connector = await api("connector_end", { id: "claude-code" }); refresh(); }, "quiet small danger") : btn("Connect Claude Code", async () => { S.connector = await api("connector_app", { app: "claude-code" }); refresh(); })))),
+      h("div", { class: "stack" },
+        h("div", { class: "panel stack" }, h("h2", { style: "margin:0" }, "Connected apps"), c.links.length ? c.links.map(l => h("div", { class: "row" }, h("div", { class: "grow" }, h("b", { style: "font-weight:500" }, l.name), h("p", { class: "hint" }, (l.working ? `${l.working} at work now. ` : "") + (l.last ? `Last used ${new Date(l.last * 1000).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}, ${l.uses} request${l.uses === 1 ? "" : "s"}` : "Not used yet"))), btn("End", async () => { S.connector = await api("connector_end", { id: l.id }); toast(`${l.name} has no access any more`); refresh(); }, "quiet small danger"))) : h("p", { class: "hint" }, "None yet. Every app gets a key of its own, and you can end each one here.")),
+        webPanel(c),
+        h("div", { class: "panel stack" }, h("h2", { style: "margin:0" }, "What a connected app may do"), line(true, "Give your agents research, customer lists, texts, reports, designs and videos"), line(true, "Make Excel sheets and save texts, in the AETHRON workspace"), line(true, "Open the results that were made for it"),
+          line(false, "See your files, email, screen, memory or accounts"), line(false, "Use the mouse, programs, commands or your browser"), line(false, "Delete, pay, post, or handle passwords"), h("p", { class: "hint" }, "Reminders and messages to your phone are asked every time. Results go to the company of the app you use. Stop ends this work too, and every request is in the access record on the Security screen.")))));
+});
+
 function toggle(title, hint, value, fn) { return h("label", { class: "switch" }, h("span", {}, title, hint && h("small", {}, hint)), h("input", { type: "checkbox", role: "switch", checked: value, onchange: act(async e => { try { await fn(e.target.checked); } catch (x) { e.target.checked = !e.target.checked; throw x; } }) })); }
 async function save(changes) { S.settings = await api("save_settings", { changes }); applyLook(); }
 
