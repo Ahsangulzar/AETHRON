@@ -30,6 +30,8 @@ from .guard import guard
 from .minutes import minutes
 from .modes import modes
 from .timers import timers
+from . import desktop_apps
+from .connector import connector
 from .watch import watch
 from .share import share
 
@@ -72,7 +74,7 @@ def snapshot():
     return {"app": APP, "version": __version__, "settings": settings.data, "state": core.current, "agents": agents.items,
             "groups": GROUPS, "providers": providers(), "tasks": tasks.listing(), "reports": store.docs("report", 80), "missions": store.docs("mission", 60),
             "messages": store.all("SELECT id,ts AS time,role,text,source,meta FROM chat ORDER BY id DESC LIMIT 80")[::-1],
-            "approvals": approvals.open_items(), "voices": voice.catalogue, "examples": commands.EXAMPLES, "voice": voice.status(), "phone": phone.status(), "doctor": doctor.snapshot(), "teams": teams.all(), "team_templates": TEMPLATES,
+            "approvals": approvals.open_items(), "voices": voice.catalogue, "examples": commands.EXAMPLES, "voice": voice.status(), "phone": phone.status(), "connector": connector.status(), "doctor": doctor.snapshot(), "teams": teams.all(), "team_templates": TEMPLATES,
             "jobs": scheduler.listing(), "memory": memory_list(), "call": call.snapshot(),
             "calls": store.docs("call", 20), "model": llm.last, "boot": BOOT_LABELS, "boot_results": boot.results,
             "boot_finished": boot.finished, "play_intro": boot.play, "vault": vault.backend, "workspace": str(WORKSPACE), "data": str(DATA),
@@ -449,6 +451,8 @@ def security_set(**x):
         if settings["health_mode"]:
             voice.live.interrupt()
             share.stop()
+            if settings["connector"]:
+                connector.switch(False)
             settings.update({"phone_page": False, "ntfy_on": False, "keep_days": settings["keep_days"] or 90})
         privacy.record("User", f"Health data protection {'on' if settings['health_mode'] else 'off'}")
     if "signed_ai" in x:
@@ -838,7 +842,7 @@ def run_command(text):
 # ---- settings and keys ----
 @action
 def save_settings(changes):
-    blocked = {"telegram_chat", "telegram_name", "ntfy_topic", "wa_user", "wa_name", "wa_offset", "wake_learned", "phone_page", "dc_user", "dc_name", "dc_channel", "dc_last", "city", "ha_url", "mail_accounts", "mail_digest", "social_pages", "social_signed", "health_mode", "signed_ai", "lock_minutes", "keep_days", "crew2"}
+    blocked = {"telegram_chat", "telegram_name", "ntfy_topic", "wa_user", "wa_name", "wa_offset", "wake_learned", "phone_page", "connector", "connector_address", "dc_user", "dc_name", "dc_channel", "dc_last", "city", "ha_url", "mail_accounts", "mail_digest", "social_pages", "social_signed", "health_mode", "signed_ai", "lock_minutes", "keep_days", "crew2"}
     changes = {k: v for k, v in changes.items() if k not in blocked}
     if "start_with_windows" in changes:
         system.autostart(changes["start_with_windows"])
@@ -871,7 +875,7 @@ def save_settings(changes):
 
 @action
 def reset_settings():
-    keep = ("setup_done", "crew", "crew2", "mail_accounts", "mail_digest", "social_pages", "social_signed", "health_mode", "signed_ai", "lock_minutes", "keep_days", "ha_url", "user_name", "city", "dc_user", "dc_name", "dc_channel", "dc_last", "telegram_chat", "telegram_name", "ntfy_topic", "ntfy_on", "wa_user", "wa_name", "wa_offset", "wake_learned", "voice_mode", "phone_page", "models", "provider_order", "cf_account", "custom_base")
+    keep = ("setup_done", "crew", "crew2", "mail_accounts", "mail_digest", "social_pages", "social_signed", "health_mode", "signed_ai", "lock_minutes", "keep_days", "ha_url", "user_name", "city", "dc_user", "dc_name", "dc_channel", "dc_last", "telegram_chat", "telegram_name", "ntfy_topic", "ntfy_on", "wa_user", "wa_name", "wa_offset", "wake_learned", "voice_mode", "phone_page", "connector", "connector_address", "models", "provider_order", "cf_account", "custom_base")
     return save_settings({k: v for k, v in DEFAULTS.items() if k not in keep and k != "start_with_windows"})
 
 
@@ -1215,6 +1219,50 @@ def phone_page(on):
 def phone_page_renew():
     phone.remote.renew()
     return phone.status()
+
+
+# ---- Claude and ChatGPT ----
+@action
+def connector_switch(on):
+    connector.switch(bool(on))
+    return connector.status()
+
+
+@action
+def connector_app(app, on=True):
+    """One press: a key for the app, and AETHRON in its settings."""
+    if app not in ("claude", "chatgpt", "claude-code"):
+        raise ValueError("Unknown app.")
+    if on:
+        privacy.refuse("The connection with Claude and ChatGPT")
+        if app != "claude-code":
+            getattr(desktop_apps, app)(True)
+        connector.app(app)
+    else:
+        if app != "claude-code":
+            getattr(desktop_apps, app)(False)
+        connector.end(app)
+    return connector.status()
+
+
+@action
+def connector_end(id):
+    if id in ("claude", "chatgpt"):
+        return connector_app(id, False)
+    connector.end(id)
+    return connector.status()
+
+
+@action
+def connector_web(on):
+    connector.web_open() if on else connector.web_close()
+    return connector.status()
+
+
+@action
+def connector_address(url):
+    connector.own_address(url)
+    return connector.status()
 
 
 @action

@@ -20,10 +20,10 @@ SCREENS = {
     "agents": "agents|agent|agent center|agents center|team members|workforce", "call": "team call|call|conference|meeting",
     "missions": "missions|mission|workflows", "reports": "reports|report|agent reports|work board|tasks|results", "video": "video|video studio|videos|video editor|video screen", "research": "research|research center", "code": "code|coding|coding assistant",
     "computer": "computer|computer control|system|pc control", "browser": "browser|browser automation", "memory": "memory|memories",
-    "schedule": "schedule|scheduler|reminders|routines", "phone": "phone|mobile|phone link", "teams": "teams|my teams|team screen", "training": "training|training screen|skills", "check": "system check screen|check screen|diagnosis", "keys": "api keys|api key|keys|api",
+    "schedule": "schedule|scheduler|reminders|routines", "phone": "phone|mobile|phone link", "connections": "connections|connection screen|connected apps|connectors", "teams": "teams|my teams|team screen", "training": "training|training screen|skills", "check": "system check screen|check screen|diagnosis", "keys": "api keys|api key|keys|api",
     "voice": "voice|voice settings|microphone|accents", "activity": "activity|activity log|logs|log|history", "settings": "settings|setting|preferences"}
 SCREEN_BY_NAME = {n: sid for sid, names in SCREENS.items() for n in names.split("|")}
-NEEDS_WORD = {"email", "emails", "mail", "mails", "social", "security", "privacy", "hipaa", "video", "videos", "browser", "code", "computer", "phone", "system", "call", "voice", "mobile", "main", "api", "log", "history", "tasks", "team members", "report", "results"}
+NEEDS_WORD = {"email", "emails", "mail", "mails", "social", "security", "privacy", "hipaa", "video", "videos", "browser", "code", "computer", "phone", "connections", "connectors", "system", "call", "voice", "mobile", "main", "api", "log", "history", "tasks", "team members", "report", "results"}
 SITES = {"youtube": "youtube.com", "google": "google.com", "gmail": "mail.google.com", "email": "mail.google.com", "facebook": "facebook.com",
          "github": "github.com", "whatsapp web": "web.whatsapp.com", "whatsapp": "web.whatsapp.com", "instagram": "instagram.com", "twitter": "x.com",
          "linkedin": "linkedin.com", "chatgpt": "chatgpt.com", "claude": "claude.ai", "maps": "maps.google.com", "google maps": "maps.google.com",

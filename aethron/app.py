@@ -155,6 +155,10 @@ def main():
     if settings["phone_page"]:
         threading.Thread(target=phone.remote.switch, args=(True,), daemon=True).start()
     phone.start()
+    from .connector import connector
+    connector.loop = server.loop
+    if settings["connector"]:
+        threading.Thread(target=connector.resume, daemon=True).start()
     from . import privacy
     privacy.lock()                       # with a PIN, AETHRON starts locked
     scheduler.start()
@@ -176,6 +180,7 @@ def main():
 
     def quit_():
         state["quit"] = True
+        connector.close()
         RUNTIME.unlink(missing_ok=True)
         if state["win"]:
             try:

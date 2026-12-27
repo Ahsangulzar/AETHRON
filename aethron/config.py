@@ -120,6 +120,8 @@ DEFAULTS = {
     "ntfy_topic": "",
     "ntfy_on": False,
     "phone_page": False,
+    "connector": False,            # Claude and ChatGPT may give work to the agents
+    "connector_address": "",       # an https address of the user's own for it
     "wa_user": "",
     "wa_name": "",
     "wa_offset": 0,

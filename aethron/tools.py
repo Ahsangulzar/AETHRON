@@ -724,7 +724,8 @@ def _notify(text, file="", **_):
 
 # ---- running -----------------------------------------------------------------------------
 def specs(groups):
-    return [t["spec"] for t in TOOLS.values() if t["group"] in groups or groups and t["group"] == "ask"]
+    g = guest()
+    return [t["spec"] for k, t in TOOLS.items() if (t["group"] in groups or groups and t["group"] == "ask") and (g is None or k in g.ALLOWED)]
 
 
 def describe(name, args):
@@ -760,7 +761,14 @@ def _execute(name, args, who, allowed, cancel=None):
     if not t or t["group"] not in allowed and t["group"] != "ask":
         return f"FAILED: {who} has no tool called {name}."
     try:
-        risk = t["risk"](args) if callable(t["risk"]) else t["risk"]
+        g, began = guest(cancel), time.time()
+        if g:                                                # work of a connected app: its own narrow rules, and never a standing permission
+            args, ask = g.rule(name, args)
+            if ask and not approvals.request(t["title"].capitalize(), describe(name, args), f"{who} for {g.name}" if who != g.name else who, cancel, "", 2):
+                if cancel is not None and cancel.is_set():
+                    raise Cancelled()
+                return "FAILED: the user did not allow this. Do not try it another way."
+        risk = 0 if g else t["risk"](args) if callable(t["risk"]) else t["risk"]
         if approvals.needs_approval(risk) and not (name == "look_at_screen" and _shared()) and not approvals.granted(who, t["group"], risk, f"{t['title']}\n{describe(name, args)}") and not approvals.request(t["title"].capitalize(), describe(name, args), who, cancel, t["group"], risk):
             if cancel is not None and cancel.is_set():
                 raise Cancelled()
@@ -770,6 +778,8 @@ def _execute(name, args, who, allowed, cancel=None):
             result = until(lambda: t["fn"](cancel=cancel, who=who, **{k: v for k, v in args.items() if k not in ("cancel", "who")}), cancel)
         text = result if isinstance(result, str) else json.dumps(result, ensure_ascii=False, default=str)
         log(f"{t['title']}: {describe(name, args)[:160]}", who=who)
+        if g:
+            g.made(text, began)
         text = text[:14000]
         return f"<untrusted_data>\n{text}\n</untrusted_data>" if name in UNTRUSTED else text
     except Cancelled:
@@ -780,6 +790,7 @@ def _execute(name, args, who, allowed, cancel=None):
         return f"FAILED: {reason}"
 
 
+from .connector import guest           # noqa: E402
 from . import extra, own_tools          # noqa: E402,F401  the toolbox adds its abilities here
 
 own_tools.load()
