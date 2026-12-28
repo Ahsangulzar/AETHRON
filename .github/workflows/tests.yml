@@ -62,3 +62,26 @@ jobs:
               print(dict(x))
           assert any("AETHRON" in w["title"] or "ython" in w["app"] for w in rows), "no window"
           PY
+      - name: The Mac takes it for AETHRON, not for a script
+        run: |
+          codesign -dv ~/Applications/AETHRON.app 2>&1 | head -5
+          ps -axo pid,ppid,command | grep -i "aethron" | grep -v grep
+          p=$(pgrep -f "AETHRON.pyw" | head -1)
+          sudo launchctl procinfo "$p" 2>/dev/null | grep -i "responsible" | tee who.txt
+          log show --last 5m --style compact --predicate 'subsystem == "com.apple.TCC" AND eventMessage CONTAINS[c] "aethron"' 2>/dev/null | grep -i "microphone\|attribution" | tail -8 || true
+          grep -q "Applications/AETHRON.app/Contents/MacOS/AETHRON" who.txt
+      - name: Secure connections with a Python that has no certificates
+        run: |
+          cd ~/Library/AETHRON-app/app
+          ../env/bin/python - <<'PY'
+          import os, ssl, types
+          ssl.get_default_verify_paths = lambda: types.SimpleNamespace(cafile=None, capath=None)
+          os.environ["OPENSSL_CONF"] = "/dev/null"
+          import aethron, asyncio
+          assert os.environ["SSL_CERT_FILE"].endswith("cacert.pem")
+          import aiohttp
+          async def go():
+              async with aiohttp.ClientSession() as s, s.get("https://generativelanguage.googleapis.com/") as r:
+                  print("Google answers:", r.status)
+          asyncio.run(go())
+          PY
