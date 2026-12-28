@@ -109,3 +109,52 @@ def test_macos_is_asked_not_to_slow_it_down(mac):
     held = mac._busy
     mac.awake()
     assert held is not None and mac._busy is held
+
+
+def test_certificates_when_python_has_none(monkeypatch):
+    import os
+    import ssl
+
+    import aethron
+    monkeypatch.delenv("SSL_CERT_FILE", raising=False)
+    monkeypatch.delenv("SSL_CERT_DIR", raising=False)
+    monkeypatch.setattr(ssl, "get_default_verify_paths", lambda: types.SimpleNamespace(cafile="/there", capath=None))
+    aethron._certificates()
+    assert "SSL_CERT_FILE" not in os.environ
+    monkeypatch.setattr(ssl, "get_default_verify_paths", lambda: types.SimpleNamespace(cafile=None, capath=None))
+    aethron._certificates()
+    made = os.environ.pop("SSL_CERT_FILE")
+    assert made.endswith("cacert.pem") and ssl.create_default_context(cafile=made).cert_store_stats()["x509_ca"] > 50
+
+
+def test_a_silent_microphone_opens_again_when_the_user_allowed_it(mac, monkeypatch):
+    from aethron.voice import voice
+    opened, answers = [], iter([None, None, True])
+    monkeypatch.setattr(mac, "mic_allowed", lambda: next(answers))
+    monkeypatch.setattr("aethron.voice.time.sleep", lambda s: None)
+    monkeypatch.setattr(voice, "open_mic", lambda: opened.append(1))
+    monkeypatch.setattr(voice, "stream", object())
+    monkeypatch.setattr(voice, "heard_sound", False)
+    monkeypatch.setattr(voice, "reopened", 0)
+    voice._until_allowed()
+    assert opened == [1]
+    monkeypatch.setattr(voice, "reopened", 3)             # a microphone that is allowed and still silent is not opened for ever
+    voice._until_allowed()
+    assert opened == [1]
+
+
+def test_start_at_login_goes_through_the_app(mac, monkeypatch, tmp_path):
+    import plistlib
+    monkeypatch.setattr(mac, "LAUNCH", tmp_path / "a/x.plist")
+    monkeypatch.setattr(mac, "BUNDLE", tmp_path)
+    mac.autostart(True, ["/py", "/AETHRON.pyw", "--background"])
+    assert plistlib.loads((tmp_path / "a/x.plist").read_bytes())["ProgramArguments"] == ["/usr/bin/open", "-g", "-a", str(tmp_path), "--args", "--background"]
+
+
+def test_the_launcher_runs_on_both_kinds_of_mac():
+    import struct
+    from pathlib import Path
+    b = (Path(__file__).parent.parent / "aethron/mac_launcher").read_bytes()
+    magic, n = struct.unpack(">II", b[:8])
+    kinds = {struct.unpack(">I", b[8 + 20 * i:12 + 20 * i])[0] for i in range(n)}
+    assert magic == 0xCAFEBABE and kinds == {0x01000007, 0x0100000C}
