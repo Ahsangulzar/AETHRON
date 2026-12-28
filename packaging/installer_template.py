@@ -110,7 +110,11 @@ def bundle(say):
         "NSCameraUsageDescription": "Used only when you switch on the camera of the guard."}))
     exe = BUNDLE / "Contents" / "MacOS" / "AETHRON"
     q = lambda p: "'" + str(p).replace("'", "'\\''") + "'"
-    exe.write_text(f"#!/bin/bash\ncd {q(APP)}\n{q(PY)} {q(APP / 'AETHRON.pyw')} \"$@\"\n", "utf-8")
+    if (APP / "aethron" / "mac_launcher").exists():        # a real program: macOS gives no microphone to a script
+        shutil.copyfile(APP / "aethron" / "mac_launcher", exe)
+        (BUNDLE / "Contents" / "Resources" / "launch").write_text(f"{APP}\n{PY}\n{APP / 'AETHRON.pyw'}\n", "utf-8")
+    else:
+        exe.write_text(f"#!/bin/bash\ncd {q(APP)}\n{q(PY)} {q(APP / 'AETHRON.pyw')} \"$@\"\n", "utf-8")
     exe.chmod(0o755)
     try:
         icons = HOME / "AETHRON.iconset"
@@ -124,6 +128,8 @@ def bundle(say):
     except (OSError, subprocess.SubprocessError):
         say(None, "The icon could not be made. Everything else works.")
     subprocess.run(["codesign", "--force", "-s", "-", str(BUNDLE)], capture_output=True)
+    for what in ("Microphone", "Accessibility", "ScreenCapture", "AppleEvents"):       # an answer given to the last version does not count for this one: ask again
+        subprocess.run(["tccutil", "reset", what, "io.github.aethron"], capture_output=True)
 
 
 def shortcuts(say):
