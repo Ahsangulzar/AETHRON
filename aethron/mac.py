@@ -15,6 +15,18 @@ import psutil
 
 ALLOW = "macOS has not allowed this yet. Open System Settings, Privacy & Security, Accessibility, switch on AETHRON (or Python or Terminal), and start AETHRON again."
 LAUNCH = Path.home() / "Library/LaunchAgents/io.github.aethron.plist"
+BUNDLE = Path.home() / "Applications/AETHRON.app"
+MIC = "The Mac gives AETHRON no sound. Open System Settings, Privacy & Security, Microphone, and switch on AETHRON (or Terminal, if you started it there)."
+
+
+def mic_allowed():
+    """True, False, or None while the Mac has not asked yet or does not say."""
+    try:
+        import objc
+        objc.loadBundle("AVFoundation", {}, "/System/Library/Frameworks/AVFoundation.framework")
+        return {3: True, 2: False, 1: False}.get(objc.lookUpClass("AVCaptureDevice").authorizationStatusForMediaType_("soun"))
+    except Exception:
+        return None
 
 
 _busy = None
@@ -492,6 +504,8 @@ def autostart(on, command):
         LAUNCH.unlink(missing_ok=True)
         return
     LAUNCH.parent.mkdir(parents=True, exist_ok=True)
+    if BUNDLE.exists():                      # started as AETHRON.app, it keeps the microphone the user allowed
+        command = ["/usr/bin/open", "-g", "-a", str(BUNDLE), "--args", *[c for c in command if c.startswith("--")]]
     LAUNCH.write_bytes(plistlib.dumps({"Label": "io.github.aethron", "ProgramArguments": command, "RunAtLoad": True, "ProcessType": "Interactive"}))
 
 

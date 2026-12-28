@@ -123,6 +123,8 @@ class NotForThisText(Exception):
 
 
 class Voice:
+    reopened = 0                        # Mac: how often the microphone was opened again after it stayed silent
+
     def __init__(self):
         self.gen = itertools.count(1)
         self.epoch = 0                     # everything queued before the current epoch is dropped
@@ -249,6 +251,17 @@ class Voice:
         self._push()
         return self.mic_ok
 
+    def _until_allowed(self):
+        """The Mac keeps an open microphone silent until the user allows it. Then it has to be opened once more."""
+        from .mac import mic_allowed
+        end = time.time() + 900
+        while time.time() < end and self.stream and not self.heard_sound and self.reopened < 3:
+            if mic_allowed():
+                self.reopened += 1
+                self.open_mic()
+                return
+            time.sleep(2)
+
     def close_mic(self):
         if self.stream:
             try:
@@ -301,7 +314,12 @@ class Voice:
             else:
                 was, self.silent = self.silent, self.silent + secs
                 if was <= 4 < self.silent:
-                    log("The microphone gives only silence. Check Windows Settings, Privacy, Microphone.", level="warn")
+                    if sys.platform == "darwin":
+                        from .mac import MIC
+                        log(MIC, level="warn")
+                        threading.Thread(target=self._until_allowed, daemon=True).start()
+                    else:
+                        log("The microphone gives only silence. Check Windows Settings, Privacy, Microphone.", level="warn")
                     self._push()
         if self.mode == "listen" or time.time() < self.meter_until:
             if time.time() - self.last_level > 0.05 and not self.speaking:

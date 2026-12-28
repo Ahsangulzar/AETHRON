@@ -56,7 +56,7 @@ def stats():
             _net["up"], _net["down"] = (io_.bytes_sent - _net["s"]) / dt, (io_.bytes_recv - _net["r"]) / dt
         _net.update(t=now, s=io_.bytes_sent, r=io_.bytes_recv)
     vm = psutil.virtual_memory()
-    disk = psutil.disk_usage(str(Path.home().anchor or "/"))
+    disk = psutil.disk_usage(str(Path.home()) if MAC else Path.home().anchor or "/")       # "/" of a Mac holds only macOS itself
     try:
         bat = psutil.sensors_battery()
     except Exception:

@@ -1,4 +1,5 @@
 """System check: tries every part for real and says what to do when something does not work."""
+import sys
 import threading
 import time
 
@@ -78,6 +79,9 @@ class Doctor:
             time.sleep(0.05)
         top = max(got, default=0)
         if top < 0.0004:
+            if sys.platform == "darwin":
+                from .mac import MIC
+                return "fail", MIC
             return "fail", "Windows hands over only silence. Open Windows Settings, Privacy, Microphone, and allow desktop apps."
         return ("ok", f"Sound arrives, loudest {top * 100:.1f}%") if top > 0.01 else ("warn", f"Very quiet, loudest {top * 100:.2f}%. Speak during this check, or raise the level in Windows sound settings.")
 
