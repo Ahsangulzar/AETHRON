@@ -187,7 +187,7 @@ No app makes you HIPAA compliant by itself. Contracts, risk analysis and trainin
 | Mac: mouse, keyboard or screen do nothing | System Settings, Privacy & Security: allow AETHRON under Accessibility and Screen Recording, then start it again |
 | Phone app: it does not hear you | Allow the microphone for the page. On the iPhone a Gemini key is needed for hearing |
 | It does not hear "Hey Aethron" | Voice, **Teach it your voice**, four or five times |
-| It hears nothing at all | Windows Settings, Privacy, Microphone: allow desktop apps. Then Voice, Test my voice |
+| It hears nothing at all | Windows Settings, Privacy, Microphone: allow desktop apps. Mac: System Settings, Privacy & Security, Microphone: allow AETHRON. Then Voice, Test my voice |
 | "Add a free key" | Keys: Google Gemini first, then Groq |
 | Work stops at a limit | Add a second service under Keys |
 | Gmail refuses the password | It needs an App password, see [Email](#email) |
