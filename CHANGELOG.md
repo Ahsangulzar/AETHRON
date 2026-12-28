@@ -1,5 +1,10 @@
 # Changes
 
+## 2.3.1
+- Mac: live voice works with Python from python.org ("no connection to Google, ClientConnectorCertificateError").
+- Mac: AETHRON.app is now a real program instead of a script, so the Mac can ask for the microphone and lists AETHRON under Privacy & Security. The microphone starts by itself after you allow it.
+- Mac: the messages name the right settings, and the disk shows its real use.
+
 ## 2.3.0
 - **Claude and ChatGPT can work with AETHRON** (new screen, Connections). They give your agents research, customer lists, texts, reports, sheets, designs and videos, and open the results. Claude Desktop and the ChatGPT desktop app are connected with one press, Claude Code with one command, claude.ai and chatgpt.com through an address on the internet.
 - It is off until you switch it on. Every app has a key of its own that you can end. Your files, email, screen, mouse, programs, memory and accounts stay closed to connected apps, also with full access.

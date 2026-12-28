@@ -1,6 +1,7 @@
 --prefer-binary
 aiohttp>=3.10
 requests>=2.32
+certifi
 psutil>=6
 keyring>=25
 numpy>=2.0
